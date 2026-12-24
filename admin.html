@@ -1,90 +1,256 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>MedDesk Admin</title>
-<style>
-*{box-sizing:border-box}body{margin:0;padding:12px;background:#f1f5f9;color:#0f172a;font:15px/1.4 system-ui,sans-serif}
-header,section{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px}header{border-top:4px solid #047857}h1,h2{margin:0 0 8px;color:#064e3b}
-input,select,button{font:inherit;padding:7px;border:1px solid #cbd5e1;border-radius:6px;max-width:100%}button{background:#047857;color:#fff;cursor:pointer;margin:2px}
-.row,#kpi{display:flex;flex-wrap:wrap;gap:8px}#kpi section{flex:1;min-width:140px;font-size:1.4rem}.scroll{overflow-x:auto}td,th{padding:6px;border-bottom:1px solid #e2e8f0;text-align:left;white-space:nowrap}
-</style></head><body>
-<header><h1>MedDesk Admin</h1>
-<div class="row"><input id="url" size="50" aria-label="Registry URL"><input id="tok" type="password" placeholder="MEDDESK_ADMIN_TOKEN" autocomplete="off"><button id="go">Load</button><button id="out">Forget token</button></div>
-<p id="msg" role="status"></p>
-<small>Renewal by bKash / Nagad / Rocket: verify the transaction ID in your own account before extending. Grace is 3 days. Changing status here updates the registry; also enforce <b>expires_at + grace_days</b> on writes in each shop's Apps Script.</small></header>
-<div id="kpi"></div>
-<section><h2>Signups</h2><div class="scroll" id="signups"></div></section>
-<section><h2>Shops</h2><input id="q" placeholder="Search shop, owner, phone, ID"><div class="scroll" id="shops"></div></section>
-<section><h2>Provision shop</h2><form id="pf" class="row"></form><pre id="cfg" class="scroll"></pre></section>
-<section><h2>Audit_Log</h2><div class="scroll" id="audit"></div></section>
-<script>
-const REGISTRY='https://script.google.com/macros/s/AKfycbxylu6qKXrzEdInSMFTyJPfZO2eIByp3tNAd3N7ymGTWObbi8J1wOgBs8fXXKkHd3JR/exec';
-const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let data={signups:[],shops:[],audit:[]},token='';
-$('#url').value=REGISTRY;
-const today=()=>new Date().toLocaleDateString('en-CA');
-function effective(s){
- const st=String(s.status||'').toUpperCase();if(st==='SUSPENDED'||st==='EXPIRED')return st;
- const over=s.expires_at?Math.round((new Date(today())-new Date(String(s.expires_at).slice(0,10)))/864e5):0;
- return over>3?'EXPIRED':over>0?'GRACE':st;
-}
-const mask=(k,v)=>k==='api_key'&&v&&!/[*•]/.test(v)?'••••'+String(v).slice(-4):v;
-function table(rows,actions){
- if(!rows.length)return'<p>No records</p>';
- const keys=Object.keys(rows[0]);
- return'<table><tr>'+keys.map(k=>'<th>'+esc(k)).join('')+(actions?'<th>Actions':'')+'</tr>'+rows.map(r=>'<tr>'+keys.map(k=>'<td>'+esc(mask(k,r[k]))).join('')+(actions?'<td>'+actions(r):'')+'</tr>').join('')+'</table>';
-}
-const b=(label,act,id)=>`<button data-act="${act}" data-id="${esc(id)}">${label}</button>`;
-function render(){
- const sh=data.shops,pend=data.signups.filter(s=>String(s.status).toUpperCase()==='PENDING');
- $('#kpi').innerHTML=[['Pending signups',pend.length],['Active shops',sh.filter(s=>effective(s)==='ACTIVE').length],['Grace / expired',sh.filter(s=>['GRACE','EXPIRED'].includes(effective(s))).length],['Total fleet',sh.length]].map(([l,v])=>`<section><small>${l}</small><br><b>${v}</b></section>`).join('');
- $('#signups').innerHTML=table(data.signups,r=>b('Prefill','fill',r.shop_id));
- const q=$('#q').value.toLowerCase();
- $('#shops').innerHTML=table(sh.filter(s=>JSON.stringify({...s,api_key:''}).toLowerCase().includes(q)).map(s=>({...s,effective:effective(s)})),r=>b('+30d','extend',r.shop_id)+b('ACTIVE','ACTIVE',r.shop_id)+b('GRACE','GRACE',r.shop_id)+b('SUSPEND','SUSPENDED',r.shop_id)+b('Edit','fill',r.shop_id));
- $('#audit').innerHTML=table(data.audit.slice(-100).reverse());
-}
-async function load(){
- token=$('#tok').value||token;if(!token)return $('#msg').textContent='Enter the admin token';
- $('#msg').textContent='Loading…';
- try{
-  const u=new URL($('#url').value);if(u.hostname!=='script.google.com'||!u.pathname.endsWith('/exec'))throw Error('Use a script.google.com /exec URL');
-  const r=await(await fetch(u,{method:'POST',body:JSON.stringify({action:'admin_list',token})})).json();if(r.ok===false||!r.shops)throw Error(r.error||'Rejected');
-  data={signups:r.signups||[],shops:r.shops,audit:r.audit||[]};$('#tok').value='';$('#msg').textContent='Loaded';render();
- }catch(e){$('#msg').textContent='Failed: '+e.message}
-}
-async function post(body){
- if(!token)return false;
- try{
-  const u=new URL($('#url').value);if(u.hostname!=='script.google.com')throw Error('Bad URL');
-  const r=await(await fetch(u,{method:'POST',body:JSON.stringify({...body,token})})).json();if(!r.ok)throw Error(r.error||'Rejected');
-  await load();return true;
- }catch(e){$('#msg').textContent='Not confirmed: '+e.message+'. Reload before retrying.';return false}
-}
-const F=[['shop_id'],['shop_name'],['owner_name'],['phone'],['email'],['area'],['plan',['General','Master']],['status',['ACTIVE','GRACE','SUSPENDED','EXPIRED']],['sheet_id'],['script_url'],['api_key'],['expires_at']];
-$('#pf').innerHTML=F.map(([k,o])=>o?`<select name="${k}">${o.map(x=>'<option>'+x).join('')}</select>`:`<input name="${k}" placeholder="${k}" ${k==='expires_at'?'type="date"':''} ${['email','area'].includes(k)?'':'required'}>`).join('')+'<button type="button" id="gen">Generate api_key</button><button>Provision</button>';
-const el=k=>$('#pf').elements[k];
-$('#gen').onclick=()=>el('api_key').value=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,'0')).join('');
-$('#pf').onsubmit=async e=>{
- e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
- if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(d.script_url))return alert('script_url must be a /exec URL');
- if(data.shops.some(s=>s.shop_id===d.shop_id)&&!confirm('This shop exists. Its api_key will be replaced. Continue?'))return;
- if(await post({action:'admin_provision',...d,grace_days:3})){
-  $('#cfg').textContent='Set this api_key in the shop script, then send this Config JSON privately:\n'+JSON.stringify({name:d.shop_name,owner:d.owner_name,phone:d.phone,shop_id:d.shop_id,plan:d.plan,status:d.status,expires_at:d.expires_at,sheet_id:d.sheet_id,script_url:d.script_url,api_key:d.api_key});
-  e.target.reset();
- }
-};
-document.body.addEventListener('click',async e=>{
- const {act,id}=e.target.dataset;if(!act)return;
- if(act==='fill'){
-  const r={...data.signups.find(s=>s.shop_id===id),...data.shops.find(s=>s.shop_id===id)};
-  F.forEach(([k])=>{if(k!=='api_key'&&r[k])el(k).value=k==='expires_at'?String(r[k]).slice(0,10):r[k]});
-  if(String(r.status).toUpperCase()==='PENDING')el('status').value='ACTIVE';
-  el('api_key').value='';$('#pf').scrollIntoView();return;
- }
- if(!confirm(act+' '+id+'?'))return;
- e.target.disabled=true;
- await post(act==='extend'?{action:'admin_extend',shop_id:id,days:30}:{action:'admin_set_status',shop_id:id,status:act});
- e.target.disabled=false;
-});
-$('#go').onclick=load;$('#q').oninput=render;
-$('#out').onclick=()=>{token='';$('#tok').value='';$('#cfg').textContent='';$('#pf').reset();data={signups:[],shops:[],audit:[]};render();$('#msg').textContent='Token cleared'};
-render();
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MedDesk Admin</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;padding:14px;background:#f1f5f9;color:#0f172a;font:14px/1.45 system-ui,sans-serif}
+    header,section{background:#fff;border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+    header{border-top:4px solid #047857}
+    h1,h2{margin:0 0 10px}
+    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    input,select,button{font:inherit;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px}
+    button{background:#047857;color:#fff;border:0;cursor:pointer;font-weight:600}
+    button.secondary{background:#334155}
+    button.danger{background:#b91c1c}
+    .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+    .kpi div{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px}
+    .kpi strong{display:block;font-size:22px;margin-top:4px}
+    .scroll{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{border-bottom:1px solid #e2e8f0;padding:7px 8px;text-align:left;white-space:nowrap}
+    .msg{margin:8px 0 0;font-weight:600}
+    pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:8px;overflow:auto}
+  </style>
+</head>
+<body>
+  <section id="pin-gate" style="max-width:420px;margin:40px auto">
+    <h2>Admin PIN Lock (UI Only)</h2>
+    <p id="pin-help">Set a local PIN to hide this screen on shared devices. Server auth still uses MEDDESK_ADMIN_TOKEN.</p>
+    <div class="row">
+      <input id="pin-input" type="password" placeholder="4-8 digit PIN">
+      <button id="pin-btn" type="button">Unlock</button>
+    </div>
+    <p id="pin-msg" class="msg"></p>
+  </section>
+
+  <div id="admin-app" style="display:none">
+    <header>
+      <h1>MedDesk Admin</h1>
+      <div class="row">
+        <input id="url" size="48" aria-label="Registry URL">
+        <input id="tok" type="password" placeholder="MEDDESK_ADMIN_TOKEN">
+        <button id="load-btn" type="button">Load</button>
+        <button id="sync-btn" class="secondary" type="button">Run Expiry Sync</button>
+        <button id="forget-btn" class="secondary" type="button">Forget token</button>
+      </div>
+      <p id="msg" class="msg" role="status"></p>
+    </header>
+
+    <section class="kpi" id="kpi">
+      <div>Pending signups<strong id="k-pending">0</strong></div>
+      <div>Active shops<strong id="k-active">0</strong></div>
+      <div>Grace / expired<strong id="k-grace">0</strong></div>
+      <div>Pending payments<strong id="k-pay">0</strong></div>
+    </section>
+
+    <section>
+      <h2>Signups</h2>
+      <div class="scroll" id="signups">No records</div>
+    </section>
+
+    <section>
+      <h2>Payments (bKash / Nagad / Rocket)</h2>
+      <div class="scroll" id="payments">No records</div>
+    </section>
+
+    <section>
+      <h2>Shops</h2>
+      <div class="row" style="margin-bottom:8px">
+        <input id="q" placeholder="Search shop, owner, phone, ID">
+      </div>
+      <div class="scroll" id="shops">No records</div>
+    </section>
+
+    <section>
+      <h2>Provision / Extend Shop</h2>
+      <form id="pf" class="row">
+        <input name="shop_id" placeholder="SHOP-ID" required>
+        <input name="shop_name" placeholder="Shop Name" required>
+        <input name="owner_name" placeholder="Owner Name" required>
+        <input name="phone" placeholder="01XXXXXXXXX" required>
+        <input name="area" placeholder="Area">
+        <select name="plan"><option>General</option><option>Master</option></select>
+        <input name="days" type="number" value="30" min="1" style="width:80px">
+        <input name="sheet_id" placeholder="Shop Sheet ID">
+        <input name="script_url" placeholder="Shop Script /exec URL">
+        <button type="submit">Provision / Update</button>
+      </form>
+      <pre id="cfg" style="display:none"></pre>
+    </section>
+
+    <section>
+      <h2>Audit_Log</h2>
+      <div class="scroll" id="audit">No records</div>
+    </section>
+  </div>
+
+  <script>
+    const REGISTRY = 'https://script.google.com/macros/s/AKfycbxylu6qKXrzEdInSMFTyJPfZO2eIByp3tNAd3N7ymGTWObbi8J1wOgBs8fXXKkHd3JR/exec';
+    const $ = s => document.querySelector(s);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let state = { signups: [], shops: [], payments: [], audit: [] };
+
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function initPin() {
+      const savedHash = localStorage.getItem('meddesk_admin_pin_hash');
+      $('#pin-help').textContent = savedHash
+        ? 'Enter your PIN to unlock MedDesk Admin.'
+        : 'First-time setup: create a local PIN to lock this screen.';
+      $('#pin-btn').onclick = async () => {
+        const pin = $('#pin-input').value.trim();
+        if (pin.length < 4) { $('#pin-msg').textContent = 'Enter at least 4 characters.'; return; }
+        const h = await sha256(pin);
+        if (!savedHash) {
+          localStorage.setItem('meddesk_admin_pin_hash', h);
+          unlock();
+        } else if (h === savedHash) {
+          unlock();
+        } else {
+          $('#pin-msg').textContent = 'Wrong PIN.';
+        }
+      };
+    }
+
+    function unlock() {
+      $('#pin-gate').style.display = 'none';
+      $('#admin-app').style.display = 'block';
+      $('#url').value = sessionStorage.getItem('meddesk_reg_url') || REGISTRY;
+      const savedTok = sessionStorage.getItem('meddesk_admin_tok') || '';
+      if (savedTok) { $('#tok').value = savedTok; loadDashboard(); }
+    }
+
+    async function apiPost(payload) {
+      const url = ($('#url').value || REGISTRY).trim();
+      sessionStorage.setItem('meddesk_reg_url', url);
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      try { return JSON.parse(text); } catch { return { ok: false, error: 'Non-JSON response: ' + text.slice(0, 160) }; }
+    }
+
+    async function loadDashboard() {
+      const token = $('#tok').value.trim();
+      if (!token) { $('#msg').textContent = 'Enter MEDDESK_ADMIN_TOKEN first.'; return; }
+      sessionStorage.setItem('meddesk_admin_tok', token);
+      $('#msg').textContent = 'Loading...';
+      const data = await apiPost({ action: 'admin_list', token });
+      if (!data.ok) { $('#msg').textContent = 'Failed: ' + (data.error || 'Unknown error'); return; }
+      state = data;
+      $('#msg').textContent = 'Loaded ' + new Date().toLocaleTimeString();
+      render();
+    }
+
+    function render() {
+      const pendingSignups = state.signups.filter(x => String(x.status).toUpperCase() === 'PENDING');
+      const activeShops = state.shops.filter(x => String(x.status).toUpperCase() === 'ACTIVE');
+      const graceShops = state.shops.filter(x => ['GRACE', 'SUSPENDED'].includes(String(x.status).toUpperCase()));
+      const pendingPay = state.payments.filter(x => String(x.status).toUpperCase() === 'PENDING');
+
+      $('#k-pending').textContent = pendingSignups.length;
+      $('#k-active').textContent = activeShops.length;
+      $('#k-grace').textContent = graceShops.length;
+      $('#k-pay').textContent = pendingPay.length;
+
+      $('#signups').innerHTML = renderTable(state.signups, ['shop_id','shop_name','owner_name','phone','area','plan','status'], r =>
+        `<button onclick="fillProvision('${esc(r.shop_id)}')">Use</button>`
+      );
+
+      $('#payments').innerHTML = renderTable(state.payments, ['payment_id','shop_id','gateway','trx_id','amount','days','status'], r =>
+        r.status === 'PENDING'
+          ? `<button onclick="verifyPay('${esc(r.payment_id)}','APPROVE')">Approve</button> <button class="danger" onclick="verifyPay('${esc(r.payment_id)}','REJECT')">Reject</button>`
+          : ''
+      );
+
+      const q = ($('#q').value || '').toLowerCase();
+      const filtered = state.shops.filter(s => !q || JSON.stringify(s).toLowerCase().includes(q));
+      $('#shops').innerHTML = renderTable(filtered, ['shop_id','shop_name','phone','plan','status','expires_at','grace_days'], r =>
+        `<button onclick="setShopStatus('${esc(r.shop_id)}','ACTIVE',30)">+30d Active</button> <button class="danger" onclick="setShopStatus('${esc(r.shop_id)}','SUSPENDED',0)">Suspend</button>`
+      );
+
+      $('#audit').innerHTML = renderTable(state.audit, ['timestamp','actor','action','shop_id','details']);
+    }
+
+    function renderTable(rows, cols, actionFn) {
+      if (!rows || !rows.length) return 'No records';
+      const ths = cols.map(c => `<th>${esc(c)}</th>`).join('') + (actionFn ? '<th>Action</th>' : '');
+      const trs = rows.map(r => {
+        const tds = cols.map(c => `<td>${esc(r[c])}</td>`).join('');
+        return `<tr>${tds}${actionFn ? `<td>${actionFn(r)}</td>` : ''}</tr>`;
+      }).join('');
+      return `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+    }
+
+    window.fillProvision = shopId => {
+      const s = state.signups.find(x => String(x.shop_id) === shopId);
+      const f = $('#pf');
+      if (!s) return;
+      f.shop_id.value = s.shop_id || '';
+      f.shop_name.value = s.shop_name || '';
+      f.owner_name.value = s.owner_name || '';
+      f.phone.value = s.phone || '';
+      f.area.value = s.area || '';
+      f.plan.value = s.plan || 'General';
+      f.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.verifyPay = async (payment_id, decision) => {
+      const res = await apiPost({ action: 'verify_payment', token: $('#tok').value.trim(), payment_id, decision });
+      $('#msg').textContent = res.ok ? `Payment ${decision}` : `Error: ${res.error}`;
+      loadDashboard();
+    };
+
+    window.setShopStatus = async (shop_id, status, days) => {
+      const res = await apiPost({ action: 'set_status', token: $('#tok').value.trim(), shop_id, status, days });
+      $('#msg').textContent = res.ok ? `Updated ${shop_id} -> ${status}` : `Error: ${res.error}`;
+      loadDashboard();
+    };
+
+    $('#pf').onsubmit = async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = Object.fromEntries(fd.entries());
+      payload.action = 'provision_shop';
+      payload.token = $('#tok').value.trim();
+      const res = await apiPost(payload);
+      $('#cfg').style.display = 'block';
+      $('#cfg').textContent = JSON.stringify(res, null, 2);
+      loadDashboard();
+    };
+
+    $('#load-btn').onclick = loadDashboard;
+    $('#sync-btn').onclick = async () => {
+      const res = await apiPost({ action: 'run_expiry_sync', token: $('#tok').value.trim() });
+      $('#msg').textContent = res.ok ? `Expiry sync updated ${res.updated} shops` : `Error: ${res.error}`;
+      loadDashboard();
+    };
+    $('#forget-btn').onclick = () => {
+      sessionStorage.removeItem('meddesk_admin_tok');
+      $('#tok').value = '';
+      $('#msg').textContent = 'Token cleared.';
+    };
+    $('#q').oninput = render;
+
+    initPin();
+  </script>
+</body>
+</html>
