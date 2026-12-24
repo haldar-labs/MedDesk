@@ -34,13 +34,14 @@ button{margin-top:16px;background:#047857;color:#fff;border:0;cursor:pointer;fon
    <label>ফোন (Phone)<input name="phone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" maxlength="20"></label>
    <label>Email (ঐচ্ছিক)<input name="email" type="email" maxlength="100"></label>
    <label>এলাকা (Area)<input name="area" maxlength="100"></label>
+   <label>Password (কমপক্ষে ৬ অক্ষর)<input name="password" type="password" autocomplete="new-password" maxlength="64"></label>
    <label>Plan<select name="plan"><option>General</option><option>Master</option></select></label>
    <button>অনুরোধ পাঠান</button>
   </form>
   <p id="msg" role="status"></p>
  </section>
  <details><summary>পেমেন্ট, গ্রেস পিরিয়ড ও অতিরিক্ত খরচ</summary>
-  <p>মাসিক ফি bKash / Nagad / Rocket-এ দেওয়া যায়। পেমেন্ট নম্বর WhatsApp-এ জেনে নিন।</p>
+  <p>মাসিক ফি <b>bKash / Nagad: 01774460656</b> নম্বরে পাঠানো যায়। Rocket-এর জন্য WhatsApp করুন।</p>
   <p>মেয়াদ শেষের পর ৩ দিনের গ্রেস পিরিয়ড।</p>
   <p>Thermal printer, barcode scanner ও বড় পুরনো CSV migration আলাদা খরচ।</p>
  </details>
@@ -62,12 +63,12 @@ function fallbackLinks(d){
 f.onsubmit=async e=>{
  e.preventDefault();
  const x=Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,v.trim()]));
- // accept Bangla digits, spaces, dashes and +88
  const phone=x.phone.replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/[\s()-]/g,'').replace(/^(\+?88)/,'');
  if(!/^01\d{9}$/.test(phone)){msg.textContent='সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।';return}
  if(x.email&&!f.elements.email.checkValidity()){msg.textContent='Email ঠিকমতো লিখুন অথবা খালি রাখুন।';return}
  if(!x.name||!x.owner||!x.area){msg.textContent='সব ঘর পূরণ করুন।';return}
- const d={action:'signup',request_id:requestId,shop_name:x.name,owner_name:x.owner,phone,email:x.email,area:x.area,plan:x.plan,grace_days:3,created_at:new Date().toISOString(),source:'github_pages'};
+ if(x.password.length<6){msg.textContent='Password কমপক্ষে ৬ অক্ষর দিন।';return}
+ const d={action:'signup',password:x.password,request_id:requestId,shop_name:x.name,owner_name:x.owner,phone,email:x.email,area:x.area,plan:x.plan,grace_days:3,created_at:new Date().toISOString(),source:'github_pages'};
  if(!navigator.onLine){msg.innerHTML='ইন্টারনেট নেই। সংযোগ এলে আবার চেষ্টা করুন।'+fallbackLinks(d);return}
  const btn=f.querySelector('button'),label=btn.textContent;
  btn.disabled=true;btn.textContent=msg.textContent='পাঠানো হচ্ছে…';
@@ -76,12 +77,11 @@ f.onsubmit=async e=>{
  const body=JSON.stringify(d);
  let res;
  try{
-  res=await fetch(REGISTRY,{method:'POST',body,signal:AbortSignal.timeout(25000)});
+  res=await fetch(REGISTRY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,signal:AbortSignal.timeout(25000)});
  }catch(err){
   if(err.name==='TimeoutError')return retry('সার্ভার সময়মতো উত্তর দেয়নি। অনুরোধ পৌঁছে থাকতে পারে, তাই আবার না পাঠিয়ে আমাদের জানান:');
-  // Last resort: the reply cannot be read in no-cors mode
   try{
-   await fetch(REGISTRY,{method:'POST',body,mode:'no-cors'});
+   await fetch(REGISTRY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,mode:'no-cors'});
    return done('অনুরোধ পাঠানো হয়েছে, কিন্তু <b>নিশ্চিত করা যায়নি</b> এবং Shop ID পাওয়া যায়নি। যাচাই করতে আমাদের জানান:'+fallbackLinks(d));
   }catch{return retry('পাঠানো যায়নি। আবার চেষ্টা করুন বা আমাদের জানান:')}
  }
@@ -90,9 +90,10 @@ f.onsubmit=async e=>{
   const id=r.shop_id||(r.data&&r.data.shop_id);
   if(r.ok===false||!id)return retry('অনুরোধ গ্রহণ হয়নি। আমাদের জানান:');
   done('');
-  msg.textContent='✅ অনুরোধ পাওয়া গেছে। আপনার Shop ID: '+id+' (লিখে রাখুন)। আমরা ফোনে যোগাযোগ করব।';
+  msg.innerHTML='✅ অনুরোধ পাওয়া গেছে। আপনার Shop ID: <b>'+escHtml(id)+'</b> (লিখে রাখুন)। সেটআপ শেষ হলে <a href="app.html">Shop ID ও Password দিয়ে লগইন</a> করবেন।';
  }catch{retry('সার্ভারের উত্তর পড়া যায়নি। আমাদের জানিয়ে যাচাই করুন:')}
 };
+function escHtml(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 </script>
 </body>
 </html>
