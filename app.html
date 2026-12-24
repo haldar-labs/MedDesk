@@ -13,7 +13,7 @@
   Stock_Log: id,date,item,change,reason
   Baki_Payments: id,date,cid,name,amount,method
   Closing_Logs: id,date,shop_id,to,sent
- REGISTRY (optional): use the registry script documented in index.html.
+ REGISTRY (optional): the Master Registry Code.gs (action: signup).
  Format date, exp, since, last, next, batch and phone columns as Plain text.
 
  APPS SCRIPT (Extensions > Apps Script; set API_KEY; Deploy > Web app > Execute as Me, access Anyone):
@@ -23,6 +23,8 @@
   function checkSubscription_(){
     const grace_days=3, sh=SpreadsheetApp.getActive().getSheetByName('Subscription_Status');
     const due=sh?sh.getRange('A2').getDisplayValue():'';
+    const st=sh?sh.getRange('B2').getDisplayValue():''; // B1 status
+    if(st==='SUSPENDED'||st==='EXPIRED') return {status:'SUSPENDED',due};
     if(!/^\d{4}-\d\d-\d\d$/.test(due)) return {status:'ACTIVE'};
     const today=Utilities.formatDate(new Date(),'Asia/Dhaka','yyyy-MM-dd');
     const over=Math.round((new Date(today)-new Date(due))/864e5);
@@ -126,7 +128,8 @@ const PHARMACY_CONFIG={
  api:'',          // Apps Script web app URL. Empty = demo data
  pin:'1234',      // demo PIN. When api is set, the script KEY is the PIN
  lockMin:5, growthTarget:10,
- registry:'',     // optional central registry web app URL
+ registry:'https://script.google.com/macros/s/AKfycbxylu6qKXrzEdInSMFTyJPfZO2eIByp3tNAd3N7ymGTWObbi8J1wOgBs8fXXKkHd3JR/exec',
+ sheet_id:'', script_url:'', api_key:'', plan:'General', status:'ACTIVE', expires_at:'',
  ownerEmail:'', autoEmailOnClose:false
 };
 try{Object.assign(PHARMACY_CONFIG,JSON.parse(localStorage.getItem('pharma-shop')))}catch{}
@@ -134,6 +137,7 @@ if(/sneha\s*lata|স্নেহলতা|স্নেহ লতা/i.test(PHARM
  PHARMACY_CONFIG.name='Demo Pharmacy';
  try{const v=JSON.parse(localStorage.getItem('pharma-shop'));v.name='';localStorage.setItem('pharma-shop',JSON.stringify(v))}catch{}
 }
+if(PHARMACY_CONFIG.script_url)PHARMACY_CONFIG.api=PHARMACY_CONFIG.script_url;
 if(!PHARMACY_CONFIG.name)PHARMACY_CONFIG.name='Demo Pharmacy';
 const C=PHARMACY_CONFIG,$=s=>document.querySelector(s);
 const TABS=['Stock_Details','Sales_Daily','Cash_MFS_Close','Supplier_Purchases','Supplier_Claims','Baki_Ledger','Expenses','Stock_Log','Sales_Bills','Baki_Payments'];
@@ -142,7 +146,7 @@ const n=v=>Number(v)||0, tk=v=>'৳'+Math.round(v).toLocaleString('en-IN');
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('en-CA')};
 const left=d=>Math.round((new Date(d)-new Date(day()))/864e5);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-let SUB={status:'ACTIVE'},D,key='',period=1,synced,idle=Date.now(),charts=[],F={q:'',cat:'',st:'',risk:''};
+let OFFLINE=false,SUB={status:'ACTIVE'},D,key='',period=1,synced,idle=Date.now(),charts=[],F={q:'',cat:'',st:'',risk:''};
 
 function demo(){
  const d=Object.fromEntries(TABS.map(t=>[t,[]]));
@@ -163,16 +167,29 @@ async function load(){
   try{D=JSON.parse(localStorage.getItem('pharma-demo'))}catch{}
   D=D||demo();
  }else{
-  const r=await(await fetch(C.api+'?key='+encodeURIComponent(key))).json();
+  if(C.api_key&&key!==C.api_key){if(key!==C.pin)throw Error('ভুল PIN');key=C.api_key}
+  let r;OFFLINE=false;
+  try{r=await(await fetch(C.api+'?key='+encodeURIComponent(key))).json();if(r.ok&&C.api_key)try{localStorage.setItem('pharma-cache',JSON.stringify(r))}catch{}}
+  catch(e){r=C.api_key&&JSON.parse(localStorage.getItem('pharma-cache'));if(!r)throw e;OFFLINE=true}
   if(!r.ok)throw Error('ভুল PIN');
   SUB=r.sub||{status:'ACTIVE'};
   D=Object.fromEntries(TABS.map(t=>[t,(r.data[t]||[]).filter(x=>x.id)]));
  }
+ if(!C.api)SUB={status:'ACTIVE'};
+ const l=license();if(l.status!=='ACTIVE'&&SUB.status!=='SUSPENDED')SUB=l;
  TABS.forEach(t=>D[t]=D[t]||[]);synced=new Date();
 }
 // Saves to the sheet first; local data changes only if that succeeds
 const save=(tab,rows)=>saveAll([[tab,rows]]);
+function license(){
+ if(['SUSPENDED','EXPIRED'].includes(C.status))return{status:'SUSPENDED'};
+ const over=C.expires_at?-left(C.expires_at):0;
+ if(over>3)return{status:'SUSPENDED'};
+ return over>0||C.status==='GRACE'?{status:'GRACE',daysLeft:over>0?4-over:3}:{status:'ACTIVE'};
+}
 async function saveAll(ops){
+ if(SUB.status==='SUSPENDED'||license().status==='SUSPENDED'){SUB={status:'SUSPENDED'};$('#dlg').close();render();return false}
+ if(OFFLINE){alert('Offline: শুধু দেখা যাবে। ইন্টারনেট এলে Sync চাপুন।');return false}
  try{
   if(C.api){const r=await(await fetch(C.api,{method:'POST',body:JSON.stringify({key,ops})})).json();if(r.suspended){SUB={status:'SUSPENDED'};$('#dlg').close();render();return false}if(!r.ok)throw 0;}
   if(!D)return true;
@@ -215,9 +232,10 @@ function render(){
  const cmp=[['আজ / গতকাল',1],['শেষ ৭ দিন / আগের ৭ দিন',7],['শেষ ৩০ দিন / আগের ৩০ দিন',30]].map(([l,d])=>{const a=sum(d).sales,b=sum(d,d).sales,gap=b*(1+C.growthTarget/100)-a;return tr([l,tk(a),tk(b),tk(a-b),pct(a,b),gap>0?tk(gap)+' বাকি':'✔ অর্জিত'])});
  $('#app').innerHTML=`
  ${SUB.status==='GRACE'?`<div class="box bg-amber-200" role="alert"><b>Subscription-এর মেয়াদ শেষ। আর ${n(SUB.daysLeft)} দিন চালু থাকবে।</b><br>${PAYHELP}</div>`:''}
+ <p class="text-xs">প্ল্যান: ${esc(C.plan)}। অপারেটর: প্রতিটি দোকানের Apps Script-এ Subscription_Status দেখে write বন্ধ করতে হবে (মেয়াদ + ৩ দিন)।</p>
  <header class="box flex flex-wrap justify-between gap-2 border-t-4 border-t-emerald-700">
   <div><h1 class="text-2xl font-bold text-emerald-900">${esc(C.name)}</h1><p class="text-sm">${esc(C.address)} <a href="tel:${esc(C.phone)}">${esc(C.phone)}</a> ${C.maps?`<a class="underline" target="_blank" rel="noopener" href="${esc(C.maps)}">ম্যাপ</a>`:''}</p>
-  <p class="text-xs">${C.api?'🟢 Live':'🟡 Local (এই ডিভাইস)'} | Last synced ${synced.toLocaleTimeString()}</p></div>
+  <p class="text-xs">${OFFLINE?'🔴 Offline (read-only)':C.api?'🟢 Live':'🟡 Local (এই ডিভাইস)'} | Last synced ${synced.toLocaleTimeString()}</p></div>
   <div class="flex flex-wrap gap-1 items-center">${[[1,'দৈনিক'],[7,'সাপ্তাহিক'],[30,'মাসিক']].map(([d,l])=>btn(l,`period=${d};render()`,period==d?'btn':'alt')).join('')}${btn('🔄 Sync','sync()')}${btn('🔒 লক','lock()')}</div></header>
  <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${kpi.map(([l,v,s=''])=>`<div class="box"><p class="text-sm">${l}</p><p class="text-xl font-bold text-emerald-800">${v}</p><p class="text-xs">${s}</p></div>`).join('')}</div>
  <div class="grid md:grid-cols-2 gap-3">${['বিক্রি, খরচ ও লাভ','ক্যাশ ও MFS ভাগ','পাওনা বনাম দেনা','মেয়াদ ও স্টক ঝুঁকি'].map((t,i)=>`<div class="box"><h2>${t}</h2><div class="relative h-56"><canvas id="c${i}"></canvas></div><div id="n${i}" class="text-sm mt-2"></div></div>`).join('')}</div>
@@ -271,7 +289,7 @@ function draw(T,c){
 // Generic modal: fields = [key,label,type or options,default]
 function modal(title,fields,old,done){
  const d=$('#dlg');
- d.innerHTML=`<form class="space-y-2"><h2>${title}</h2>${fields.map(([k,l,t='text',def=''])=>{const v=old?.[k]??def;return`<label class="block text-sm">${l}${Array.isArray(t)?`<select class="w-full" name="${k}">${opts(t,v)}</select>`:`<input class="w-full" name="${k}" type="${t}" ${t=='number'?'step="any" min="0"':''} value="${esc(v)}" ${['next','code','rack','row','slot','zone','owner','ownerEmail','maps','api','pin'].includes(k)?'':'required'}>`}</label>`}).join('')}<div class="flex gap-2"><button class="btn">সেভ</button><button type="button" class="alt" onclick="dlg.close()">বাতিল</button></div></form>`;
+ d.innerHTML=`<form class="space-y-2"><h2>${title}</h2>${fields.map(([k,l,t='text',def=''])=>{const v=old?.[k]??def;return`<label class="block text-sm">${l}${Array.isArray(t)?`<select class="w-full" name="${k}">${opts(t,v)}</select>`:`<input class="w-full" name="${k}" type="${t}" ${t=='number'?'step="any" min="0"':''} value="${esc(v)}" ${['next','code','api_key','sheet_id','expires_at','rack','row','slot','zone','owner','ownerEmail','maps','api','pin'].includes(k)?'':'required'}>`}</label>`}).join('')}<div class="flex gap-2"><button class="btn">সেভ</button><button type="button" class="alt" onclick="dlg.close()">বাতিল</button></div></form>`;
  d.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;if(await done(Object.fromEntries(new FormData(e.target))))d.close();b.disabled=false};
  d.showModal();
 }
@@ -428,14 +446,15 @@ async function voidBill(id){
  $('#dlg').close();await saveAll(ledgerOps(x,JSON.parse(b.items),-1));
 }
 function setup(isNew){
- modal(isNew?'নতুন দোকান নিবন্ধন':'দোকান সেটআপ',[['name','দোকানের নাম'],['owner','মালিকের নাম'],['phone','ফোন','tel'],['address','ঠিকানা'],['maps','Google Maps URL','url'],['api','Apps Script URL (ঐচ্ছিক)','url'],['pin','নতুন PIN (Apps Script ছাড়া)','password'],['ownerEmail','মালিকের Email','email'],['autoEmail','ক্লোজিংয়ে auto email?',['না','হ্যাঁ']],...(isNew?[]:[['clear','Demo ডেটা মুছবেন?',['না','হ্যাঁ']]])],isNew?{name:'',owner:'',phone:'',address:'',maps:''}:{...C,name:C.name==='Demo Pharmacy'?'':C.name,pin:'',clear:'না',autoEmail:C.autoEmailOnClose?'হ্যাঁ':'না'},async v=>{
+ modal(isNew?'নতুন দোকান নিবন্ধন':'দোকান সেটআপ',[['name','দোকানের নাম'],['owner','মালিকের নাম'],['phone','ফোন','tel'],['address','ঠিকানা'],['maps','Google Maps URL','url'],['api','Apps Script URL (ঐচ্ছিক)','url'],['pin','নতুন PIN','password'],['api_key','API Key (ঐচ্ছিক)','password'],['sheet_id','Sheet ID'],['plan','Plan',['General','Master']],['status','Status',['ACTIVE','GRACE','SUSPENDED','EXPIRED']],['expires_at','Expires at','date'],['ownerEmail','মালিকের Email','email'],['autoEmail','ক্লোজিংয়ে auto email?',['না','হ্যাঁ']],...(isNew?[]:[['clear','Demo ডেটা মুছবেন?',['না','হ্যাঁ']]])],isNew?{name:'',owner:'',phone:'',address:'',maps:''}:{...C,name:C.name==='Demo Pharmacy'?'':C.name,pin:'',clear:'না',autoEmail:C.autoEmailOnClose?'হ্যাঁ':'না'},async v=>{
   if(isNew&&!v.api&&!v.pin){alert('নতুন PIN দিন');return}
-  const clear=isNew||v.clear=='হ্যাঁ';delete v.clear;v.pin=v.api?'':v.pin||C.pin||'1234';
+  const clear=isNew||v.clear=='হ্যাঁ';delete v.clear;if(v.api&&v.api_key&&!v.pin&&(!C.pin||C.pin==='1234')){alert('নতুন PIN দিন');return}
+  v.script_url=v.api;v.pin=v.api&&!v.api_key?'':v.pin||C.pin||'1234';
   v.autoEmailOnClose=v.autoEmail=='হ্যাঁ';delete v.autoEmail;v.shop_id=isNew?uid():shopId();
   if(clear&&!confirm('এই ডিভাইসের সব local ডেটা মুছে যাবে। চালিয়ে যাবেন?'))return;
   localStorage.setItem('pharma-shop',JSON.stringify(v));
   if(isNew&&C.registry){
-   try{const r=await(await fetch(C.registry,{method:'POST',body:JSON.stringify({action:'register_shop',shop_id:v.shop_id,name:v.name,area:v.address,date:day(),status:'active'})})).json();if(!r.ok)throw 0}
+   try{const r=await(await fetch(C.registry,{method:'POST',body:JSON.stringify({action:'signup',shop_name:v.name,owner_name:v.owner,phone:v.phone,email:v.ownerEmail,area:v.address,plan:v.plan,grace_days:3,created_at:new Date().toISOString(),source:'github_pages'})})).json();if(!r.ok)throw 0}
    catch{alert('দোকান এই ডিভাইসে সেভ হয়েছে, কিন্তু registry-তে যায়নি।')}
   }
   if(clear)localStorage.setItem('pharma-demo','{}');
@@ -444,12 +463,12 @@ function setup(isNew){
  if(!isNew)$('#dlg form').insertAdjacentHTML('beforeend','<div class="flex flex-wrap gap-2"><button type="button" class="alt" onclick="copyConfig()">Copy Config JSON</button><button type="button" class="alt" onclick="resetShop()">Reset Shop</button></div>');
 }
 function copyConfig(){
- const {pin,...safe}=C,text=JSON.stringify({...safe,shop_id:shopId()},null,2);
+ const {pin,api_key,...safe}=C,text=JSON.stringify({...safe,shop_id:shopId()},null,2);
  navigator.clipboard.writeText(text).then(()=>alert('Config কপি হয়েছে (PIN বাদে)'),()=>prompt('কপি করুন',text));
 }
 function resetShop(){
  if(!confirm('এই ডিভাইসের দোকান সেটআপ ও local ডেটা মুছে যাবে। আগে Backup নিয়েছেন?')||prompt('নিশ্চিত করতে RESET লিখুন')!=='RESET')return;
- ['pharma-shop','pharma-demo','pharma-id'].forEach(k=>localStorage.removeItem(k));location.reload();
+ ['pharma-shop','pharma-demo','pharma-id','pharma-cache'].forEach(k=>localStorage.removeItem(k));location.reload();
 }
 function backup(){
  const a=document.createElement('a');
@@ -532,17 +551,19 @@ function configPanel(){
 function applyConfig(){
  if(!unconfigured())return;
  let j,v={};try{j=JSON.parse($('#cfg').value)}catch{return alert('JSON সঠিক নয়')}
- ['name','owner','phone','address','maps','api','ownerEmail','autoEmailOnClose','shop_id','plan','pin'].forEach(k=>{if(j&&j[k]!=null)v[k]=k==='autoEmailOnClose'?j[k]===true:String(j[k])});
+ ['name','owner','phone','address','maps','api','ownerEmail','autoEmailOnClose','shop_id','plan','pin','sheet_id','script_url','api_key','status','expires_at'].forEach(k=>{if(j&&j[k]!=null)v[k]=k==='autoEmailOnClose'?j[k]===true:String(j[k])});
+ if(v.script_url)v.api=v.script_url;
  if(!v.name)return alert('দোকানের নাম নেই');
  if(v.api&&!v.api.startsWith('https://script.google.com/'))return alert('Apps Script URL সঠিক নয়');
  if(v.maps&&!v.maps.startsWith('https://'))delete v.maps;
- v.pin=v.api?'':v.pin||'1234';
+ v.pin=v.api&&!v.api_key?'':v.pin||prompt('এই ডিভাইসের নতুন PIN (কমপক্ষে ৪ অক্ষর)')||'';
+ if((!v.api||v.api_key)&&v.pin.length<4)return alert('PIN দিন');
  if(!confirm(v.name+': এই config বসাবেন? এই ডিভাইসের demo/local ডেটা মুছে যাবে।'))return;
  localStorage.setItem('pharma-shop',JSON.stringify(v));localStorage.setItem('pharma-demo','{}');location.reload();
 }
 function goSignup(){
  if(!(location.hostname.includes('claudeusercontent.com')||location.protocol==='blob:'))return true;
- $('#dlg').innerHTML=`<form id="su" class="space-y-2"><h2>নতুন দোকান সাইন-আপ</h2>${[['name','দোকানের নাম'],['owner','মালিকের নাম'],['phone','ফোন (01XXXXXXXXX)'],['email','Email'],['area','এলাকা']].map(([k,l])=>`<label class="block text-sm">${l}<input class="w-full" name="${k}" type="${k==='email'?'email':k==='phone'?'tel':'text'}" ${k==='phone'?'pattern="(\\+?88)?01[3-9][0-9]{8}"':''} maxlength="100" required></label>`).join('')}<label class="block text-sm">Plan<select class="w-full" name="plan">${opts(['Starter','Growth','Multi-Branch'],'Starter')}</select></label><p class="text-xs">grace period: ৩ দিন। manis.programmer@gmail.com | WhatsApp 01774460656</p><button type="button" class="btn" onclick="sendSignup()">অনুরোধ তৈরি করুন</button> ${btn('বন্ধ','dlg.close()').replace('<button','<button type="button"')}<div id="sumsg" role="status"></div></form>`;
+ $('#dlg').innerHTML=`<form id="su" class="space-y-2"><h2>নতুন দোকান সাইন-আপ</h2>${[['name','দোকানের নাম'],['owner','মালিকের নাম'],['phone','ফোন (01XXXXXXXXX)'],['email','Email (ঐচ্ছিক)'],['area','এলাকা']].map(([k,l])=>`<label class="block text-sm">${l}<input class="w-full" name="${k}" type="${k==='email'?'email':k==='phone'?'tel':'text'}" ${k==='phone'?'placeholder="01XXXXXXXXX"':''} maxlength="100" ${k==='email'?'':'required'}></label>`).join('')}<label class="block text-sm">Plan<select class="w-full" name="plan">${opts(['General','Master'],'General')}</select></label><p class="text-xs">মেয়াদ শেষের পর ৩ দিনের গ্রেস পিরিয়ড। manis.programmer@gmail.com | WhatsApp 01774460656</p><button type="button" class="btn" onclick="sendSignup()">অনুরোধ তৈরি করুন</button> ${btn('বন্ধ','dlg.close()').replace('<button','<button type="button"')}<div id="sumsg" role="status"></div></form>`;
  $('#su').onsubmit=e=>{e.preventDefault();sendSignup()};
  $('#dlg').showModal();return false;
 }
@@ -551,8 +572,8 @@ async function sendSignup(){
  const d=Object.fromEntries(new FormData(f)),msg=$('#sumsg');
  if(C.registry){
   try{
-   const r=await(await fetch(C.registry,{method:'POST',body:JSON.stringify({action:'register_shop',shop_id:uid(),...d,grace_days:3,date:day(),status:'requested'})})).json();
-   if(r.ok){msg.textContent='অনুরোধ পাওয়া গেছে। আমরা ফোনে যোগাযোগ করব।';return}
+   const r=await(await fetch(C.registry,{method:'POST',body:JSON.stringify({action:'signup',shop_name:d.name,owner_name:d.owner,phone:d.phone,email:d.email,area:d.area,plan:d.plan,grace_days:3,created_at:new Date().toISOString(),source:'github_pages'})})).json();
+   if(r.ok){msg.textContent='অনুরোধ পাওয়া গেছে। Shop ID: '+(r.shop_id||'');return}
   }catch{}
  }
  const text=encodeURIComponent(['MedDesk signup',d.name,d.owner,d.phone,d.email,d.area,d.plan,'grace_days: 3'].join('\n'));
