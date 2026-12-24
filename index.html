@@ -1,0 +1,71 @@
+<!doctype html>
+<!--
+ MedDesk signup (public page). Holds NO client API_KEY or PIN.
+ REGISTRY SCRIPT: a SEPARATE sheet, owned by you. Tab "Shops", row 1:
+ shop_id,name,owner,phone,email,area,plan,grace_days,date,status
+ Deploy as Web app (Execute as Me, access Anyone):
+  function doPost(e){
+    const out=ok=>ContentService.createTextOutput(JSON.stringify({ok})).setMimeType(ContentService.MimeType.JSON);
+    const b=JSON.parse(e.postData.contents);
+    if(b.action!=='register_shop'||!b.shop_id) return out(false);
+    const lock=LockService.getScriptLock(); lock.waitLock(20000);
+    try{
+      const s=SpreadsheetApp.getActive().getSheetByName('Shops');
+      if(!s.getDataRange().getDisplayValues().some(r=>r[0]===b.shop_id))
+        s.appendRow(['shop_id','name','owner','phone','email','area','plan','grace_days','date','status']
+          .map(k=>String(b[k]??'').slice(0,100).replace(/^[=+\-@]/,"'$&")));
+      return out(true);
+    } finally { lock.releaseLock(); }
+  }
+ This endpoint is public: verify each request by phone before creating an account.
+-->
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedDesk সাইন-আপ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px;background:linear-gradient(145deg,#064e3b,#14b8a6) fixed;font:16px/1.5 'Hind Siliguri','Noto Sans Bengali',sans-serif;color:#1e293b}
+main{max-width:30rem;margin:auto;background:#fff;border-radius:16px;padding:22px}h1{margin:0;color:#065f46}
+label{display:block;margin-top:10px;font-size:.9rem}input,select,button{width:100%;font:inherit;padding:9px;border:1px solid #cbd5e1;border-radius:8px}
+button{margin-top:16px;background:#047857;color:#fff;border:0;cursor:pointer}a{color:#065f46}
+</style>
+</head>
+<body>
+<main id="signup">
+ <h1>MedDesk</h1><p>আপনার ফার্মেসির জন্য সাইন-আপ অনুরোধ পাঠান।</p>
+ <form id="f">
+  <label>দোকানের নাম (Shop Name)<input name="name" required maxlength="80"></label>
+  <label>মালিকের নাম (Owner Name)<input name="owner" required maxlength="80"></label>
+  <label>ফোন<input name="phone" type="tel" required pattern="(\+?88)?01[3-9][0-9]{8}" placeholder="01XXXXXXXXX"></label>
+  <label>Email<input name="email" type="email" required maxlength="100"></label>
+  <label>এলাকা (Area)<input name="area" required maxlength="100"></label>
+  <label>Plan<select name="plan"><option>Starter</option><option>Growth</option><option>Multi-Branch</option></select></label>
+  <p>মেয়াদ শেষের পর ৩ দিনের grace period (grace_days: 3) থাকে।</p>
+  <button>অনুরোধ পাঠান</button>
+ </form>
+ <p id="msg" role="status"></p>
+ <p>যোগাযোগ: <a href="mailto:manis.programmer@gmail.com">manis.programmer@gmail.com</a><br>WhatsApp: <a href="https://wa.me/8801774460656">01774460656</a></p>
+ <p><a href="app.html">আগে থেকে গ্রাহক? MedDesk খুলুন</a></p>
+</main>
+<script>
+const REGISTRY=''; // your registry web app URL
+const f=document.getElementById('f'),msg=document.getElementById('msg');
+const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+f.onsubmit=async e=>{
+ e.preventDefault();
+ const d={action:'register_shop',shop_id:id,...Object.fromEntries(new FormData(f)),grace_days:3,date:new Date().toLocaleDateString('en-CA'),status:'requested'};
+ const btn=f.querySelector('button');btn.disabled=true;msg.textContent='পাঠানো হচ্ছে…';
+ try{
+  if(!REGISTRY)throw 0;
+  const r=await(await fetch(REGISTRY,{method:'POST',body:JSON.stringify(d)})).json();if(!r.ok)throw 0;
+  f.hidden=true;msg.textContent='অনুরোধ পাওয়া গেছে। আমরা ফোনে যোগাযোগ করব।';
+ }catch{
+  btn.disabled=false;
+  const text=['MedDesk signup',d.name,d.owner,d.phone,d.email,d.area,d.plan].join('\n');
+  msg.innerHTML='অনলাইনে পাঠানো যায়নি। <a target="_blank" rel="noopener" href="https://wa.me/8801774460656?text='+encodeURIComponent(text)+'">WhatsApp এ পাঠান</a>';
+ }
+};
+</script>
+</body>
+</html>
