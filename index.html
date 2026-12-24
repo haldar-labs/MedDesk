@@ -1,70 +1,97 @@
 <!doctype html>
-<!--
- MedDesk signup (public page). Holds NO client API_KEY or PIN.
- REGISTRY SCRIPT: a SEPARATE sheet, owned by you. Tab "Shops", row 1:
- shop_id,name,owner,phone,email,area,plan,grace_days,date,status
- Deploy as Web app (Execute as Me, access Anyone):
-  function doPost(e){
-    const out=ok=>ContentService.createTextOutput(JSON.stringify({ok})).setMimeType(ContentService.MimeType.JSON);
-    const b=JSON.parse(e.postData.contents);
-    if(b.action!=='register_shop'||!b.shop_id) return out(false);
-    const lock=LockService.getScriptLock(); lock.waitLock(20000);
-    try{
-      const s=SpreadsheetApp.getActive().getSheetByName('Shops');
-      if(!s.getDataRange().getDisplayValues().some(r=>r[0]===b.shop_id))
-        s.appendRow(['shop_id','name','owner','phone','email','area','plan','grace_days','date','status']
-          .map(k=>String(b[k]??'').slice(0,100).replace(/^[=+\-@]/,"'$&")));
-      return out(true);
-    } finally { lock.releaseLock(); }
-  }
- This endpoint is public: verify each request by phone before creating an account.
--->
+<!-- MedDesk landing and signup by Haldar Automation. No secrets here. -->
 <html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MedDesk সাইন-আপ</title>
+<title>MedDesk | ফার্মেসি POS</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px;background:linear-gradient(145deg,#064e3b,#14b8a6) fixed;font:16px/1.5 'Hind Siliguri','Noto Sans Bengali',sans-serif;color:#1e293b}
-main{max-width:30rem;margin:auto;background:#fff;border-radius:16px;padding:22px}h1{margin:0;color:#065f46}
-label{display:block;margin-top:10px;font-size:.9rem}input,select,button{width:100%;font:inherit;padding:9px;border:1px solid #cbd5e1;border-radius:8px}
-button{margin-top:16px;background:#047857;color:#fff;border:0;cursor:pointer}a{color:#065f46}
+*{box-sizing:border-box}body{margin:0;padding:14px;min-height:100vh;background:linear-gradient(145deg,#064e3b,#14b8a6) fixed;font:16px/1.55 'Hind Siliguri','Noto Sans Bengali',sans-serif;color:#1e293b}
+main{max-width:34rem;margin:auto}section,details,footer{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
+.hero{color:#fff;text-align:center;padding:14px 4px}h1{margin:0;font-size:2.3rem}h2{margin:0 0 6px;color:#065f46;font-size:1.2rem}p{margin:6px 0}
+ol{display:flex;gap:6px;list-style:none;padding:0;margin:12px 0 0;counter-reset:s}li{flex:1;counter-increment:s;background:#ffffff22;border-radius:10px;padding:8px;font-size:.85rem}li::before{content:counter(s,bengali);display:block;font-weight:700;font-size:1.2rem}
+.plans{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}.plans section{border-top:5px solid #047857}
+label{display:block;margin-top:10px;font-size:.92rem}input,select,button{width:100%;font:inherit;padding:10px;border:1px solid #cbd5e1;border-radius:8px}
+button{margin-top:16px;background:#047857;color:#fff;border:0;cursor:pointer;font-weight:700}button:disabled{opacity:.6}a{color:#065f46}summary{cursor:pointer;font-weight:700;color:#065f46}footer{text-align:center;font-size:.9rem}
 </style>
 </head>
 <body>
-<main id="signup">
- <h1>MedDesk</h1><p>আপনার ফার্মেসির জন্য সাইন-আপ অনুরোধ পাঠান।</p>
- <form id="f">
-  <label>দোকানের নাম (Shop Name)<input name="name" required maxlength="80"></label>
-  <label>মালিকের নাম (Owner Name)<input name="owner" required maxlength="80"></label>
-  <label>ফোন<input name="phone" type="tel" required pattern="(\+?88)?01[3-9][0-9]{8}" placeholder="01XXXXXXXXX"></label>
-  <label>Email<input name="email" type="email" required maxlength="100"></label>
-  <label>এলাকা (Area)<input name="area" required maxlength="100"></label>
-  <label>Plan<select name="plan"><option>Starter</option><option>Growth</option><option>Multi-Branch</option></select></label>
-  <p>মেয়াদ শেষের পর ৩ দিনের grace period (grace_days: 3) থাকে।</p>
-  <button>অনুরোধ পাঠান</button>
- </form>
- <p id="msg" role="status"></p>
- <p>যোগাযোগ: <a href="mailto:manis.programmer@gmail.com">manis.programmer@gmail.com</a><br>WhatsApp: <a href="https://wa.me/8801774460656">01774460656</a></p>
- <p><a href="app.html">আগে থেকে গ্রাহক? MedDesk খুলুন</a></p>
+<main>
+ <header class="hero">
+  <h1>MedDesk</h1>
+  <p>ফার্মেসি POS, FEFO মেয়াদ ট্র্যাকিং, Smart Finder, বাকি ও দৈনিক ক্লোজিং। <b>Founding / Launch রেট</b></p>
+  <ol><li>সাইন-আপ</li><li>ভেরিফিকেশন ও সেটআপ</li><li>POS চালু</li></ol>
+ </header>
+ <div class="plans">
+  <section><h2>General</h2><p><b>সেটআপ ৳৫০০–৳৯৯৯<br>মাসিক ৳৩৯৯–৳৪৯৯</b></p><p>এক কাউন্টার: FEFO batch/expiry, Smart Finder, বাকি ও ক্লোজিং</p></section>
+  <section><h2>Master</h2><p><b>সেটআপ ৳১,৫০০–৳২,৫০০<br>মাসিক ৳৯৯৯–৳১,২৯৯</b></p><p>ব্যস্ত দোকান ও অগ্রাধিকার সাপোর্ট</p></section>
+ </div>
+ <section>
+  <h2 id="signup">সাইন-আপ</h2>
+  <form id="f" novalidate>
+   <label>দোকানের নাম (Shop Name)<input name="name" autocomplete="organization" maxlength="80"></label>
+   <label>মালিকের নাম (Owner Name)<input name="owner" autocomplete="name" maxlength="80"></label>
+   <label>ফোন (Phone)<input name="phone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" maxlength="20"></label>
+   <label>Email (ঐচ্ছিক)<input name="email" type="email" maxlength="100"></label>
+   <label>এলাকা (Area)<input name="area" maxlength="100"></label>
+   <label>Plan<select name="plan"><option>General</option><option>Master</option></select></label>
+   <button>অনুরোধ পাঠান</button>
+  </form>
+  <p id="msg" role="status"></p>
+ </section>
+ <details><summary>পেমেন্ট, গ্রেস পিরিয়ড ও অতিরিক্ত খরচ</summary>
+  <p>মাসিক ফি bKash / Nagad / Rocket-এ দেওয়া যায়। পেমেন্ট নম্বর WhatsApp-এ জেনে নিন।</p>
+  <p>মেয়াদ শেষের পর ৩ দিনের গ্রেস পিরিয়ড।</p>
+  <p>Thermal printer, barcode scanner ও বড় পুরনো CSV migration আলাদা খরচ।</p>
+ </details>
+ <footer>
+  <p><b>MedDesk | Haldar Automation (Madaripur, Bangladesh)</b></p>
+  <p>যোগাযোগ: <a href="mailto:manis.programmer@gmail.com">manis.programmer@gmail.com</a><br>WhatsApp: <a href="https://wa.me/8801774460656">01774460656</a></p>
+  <p>MedDesk কোনো চিকিৎসা বা ডোজ পরামর্শ দেয় না।</p>
+  <p><a href="app.html">আগে থেকে গ্রাহক? MedDesk খুলুন</a></p>
+ </footer>
 </main>
 <script>
-const REGISTRY=''; // your registry web app URL
+const REGISTRY="https://script.google.com/macros/s/AKfycbxylu6qKXrzEdInSMFTyJPfZO2eIByp3tNAd3N7ymGTWObbi8J1wOgBs8fXXKkHd3JR/exec";
 const f=document.getElementById('f'),msg=document.getElementById('msg');
-const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const requestId=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function fallbackLinks(d){
+ const t=encodeURIComponent(['MedDesk signup',d.shop_name,d.owner_name,d.phone,d.email,d.area,d.plan].join('\n'));
+ return ' <a target="_blank" rel="noopener" href="https://wa.me/8801774460656?text='+t+'">WhatsApp</a> | <a href="mailto:manis.programmer@gmail.com?subject=MedDesk%20signup&body='+t+'">Email</a>';
+}
 f.onsubmit=async e=>{
  e.preventDefault();
- const d={action:'register_shop',shop_id:id,...Object.fromEntries(new FormData(f)),grace_days:3,date:new Date().toLocaleDateString('en-CA'),status:'requested'};
- const btn=f.querySelector('button');btn.disabled=true;msg.textContent='পাঠানো হচ্ছে…';
+ const x=Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,v.trim()]));
+ // accept Bangla digits, spaces, dashes and +88
+ const phone=x.phone.replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/[\s()-]/g,'').replace(/^(\+?88)/,'');
+ if(!/^01\d{9}$/.test(phone)){msg.textContent='সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।';return}
+ if(x.email&&!f.elements.email.checkValidity()){msg.textContent='Email ঠিকমতো লিখুন অথবা খালি রাখুন।';return}
+ if(!x.name||!x.owner||!x.area){msg.textContent='সব ঘর পূরণ করুন।';return}
+ const d={action:'signup',request_id:requestId,shop_name:x.name,owner_name:x.owner,phone,email:x.email,area:x.area,plan:x.plan,grace_days:3,created_at:new Date().toISOString(),source:'github_pages'};
+ if(!navigator.onLine){msg.innerHTML='ইন্টারনেট নেই। সংযোগ এলে আবার চেষ্টা করুন।'+fallbackLinks(d);return}
+ const btn=f.querySelector('button'),label=btn.textContent;
+ btn.disabled=true;btn.textContent=msg.textContent='পাঠানো হচ্ছে…';
+ const done=text=>{f.hidden=true;msg.innerHTML=text};
+ const retry=text=>{btn.disabled=false;btn.textContent=label;msg.innerHTML=text+fallbackLinks(d)};
+ const body=JSON.stringify(d);
+ let res;
  try{
-  if(!REGISTRY)throw 0;
-  const r=await(await fetch(REGISTRY,{method:'POST',body:JSON.stringify(d)})).json();if(!r.ok)throw 0;
-  f.hidden=true;msg.textContent='অনুরোধ পাওয়া গেছে। আমরা ফোনে যোগাযোগ করব।';
- }catch{
-  btn.disabled=false;
-  const text=['MedDesk signup',d.name,d.owner,d.phone,d.email,d.area,d.plan].join('\n');
-  msg.innerHTML='অনলাইনে পাঠানো যায়নি। <a target="_blank" rel="noopener" href="https://wa.me/8801774460656?text='+encodeURIComponent(text)+'">WhatsApp এ পাঠান</a>';
+  res=await fetch(REGISTRY,{method:'POST',body,signal:AbortSignal.timeout(25000)});
+ }catch(err){
+  if(err.name==='TimeoutError')return retry('সার্ভার সময়মতো উত্তর দেয়নি। অনুরোধ পৌঁছে থাকতে পারে, তাই আবার না পাঠিয়ে আমাদের জানান:');
+  // Last resort: the reply cannot be read in no-cors mode
+  try{
+   await fetch(REGISTRY,{method:'POST',body,mode:'no-cors'});
+   return done('অনুরোধ পাঠানো হয়েছে, কিন্তু <b>নিশ্চিত করা যায়নি</b> এবং Shop ID পাওয়া যায়নি। যাচাই করতে আমাদের জানান:'+fallbackLinks(d));
+  }catch{return retry('পাঠানো যায়নি। আবার চেষ্টা করুন বা আমাদের জানান:')}
  }
+ try{
+  const r=await res.json();
+  const id=r.shop_id||(r.data&&r.data.shop_id);
+  if(r.ok===false||!id)return retry('অনুরোধ গ্রহণ হয়নি। আমাদের জানান:');
+  done('');
+  msg.textContent='✅ অনুরোধ পাওয়া গেছে। আপনার Shop ID: '+id+' (লিখে রাখুন)। আমরা ফোনে যোগাযোগ করব।';
+ }catch{retry('সার্ভারের উত্তর পড়া যায়নি। আমাদের জানিয়ে যাচাই করুন:')}
 };
 </script>
 </body>
