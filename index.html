@@ -1,99 +1,211 @@
 <!doctype html>
-<!-- MedDesk landing and signup by Haldar Automation. No secrets here. -->
-<html lang="bn">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MedDesk | ফার্মেসি POS</title>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MedDesk | ফার্মেসি ম্যানেজার</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;padding:14px;min-height:100vh;background:linear-gradient(145deg,#064e3b,#14b8a6) fixed;font:16px/1.55 'Hind Siliguri','Noto Sans Bengali',sans-serif;color:#1e293b}
-main{max-width:34rem;margin:auto}section,details,footer{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
-.hero{color:#fff;text-align:center;padding:14px 4px}h1{margin:0;font-size:2.3rem}h2{margin:0 0 6px;color:#065f46;font-size:1.2rem}p{margin:6px 0}
-ol{display:flex;gap:6px;list-style:none;padding:0;margin:12px 0 0;counter-reset:s}li{flex:1;counter-increment:s;background:#ffffff22;border-radius:10px;padding:8px;font-size:.85rem}li::before{content:counter(s,bengali);display:block;font-weight:700;font-size:1.2rem}
-.plans{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}.plans section{border-top:5px solid #047857}
-label{display:block;margin-top:10px;font-size:.92rem}input,select,button{width:100%;font:inherit;padding:10px;border:1px solid #cbd5e1;border-radius:8px}
-button{margin-top:16px;background:#047857;color:#fff;border:0;cursor:pointer;font-weight:700}button:disabled{opacity:.6}a{color:#065f46}summary{cursor:pointer;font-weight:700;color:#065f46}footer{text-align:center;font-size:.9rem}
-</style>
-</head>
-<body>
-<main>
- <header class="hero">
-  <h1>MedDesk</h1>
-  <p>ফার্মেসি POS, FEFO মেয়াদ ট্র্যাকিং, Smart Finder, বাকি ও দৈনিক ক্লোজিং। <b>Founding / Launch রেট</b></p>
-  <ol><li>সাইন-আপ</li><li>ভেরিফিকেশন ও সেটআপ</li><li>POS চালু</li></ol>
- </header>
- <div class="plans">
-  <section><h2>General</h2><p><b>সেটআপ ৳৫০০–৳৯৯৯<br>মাসিক ৳৩৯৯–৳৪৯৯</b></p><p>এক কাউন্টার: FEFO batch/expiry, Smart Finder, বাকি ও ক্লোজিং</p></section>
-  <section><h2>Master</h2><p><b>সেটআপ ৳১,৫০০–৳২,৫০০<br>মাসিক ৳৯৯৯–৳১,২৯৯</b></p><p>ব্যস্ত দোকান ও অগ্রাধিকার সাপোর্ট</p></section>
- </div>
- <section>
-  <h2 id="signup">সাইন-আপ</h2>
-  <form id="f" novalidate>
-   <label>দোকানের নাম (Shop Name)<input name="name" autocomplete="organization" maxlength="80"></label>
-   <label>মালিকের নাম (Owner Name)<input name="owner" autocomplete="name" maxlength="80"></label>
-   <label>ফোন (Phone)<input name="phone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" maxlength="20"></label>
-   <label>Email (ঐচ্ছিক)<input name="email" type="email" maxlength="100"></label>
-   <label>এলাকা (Area)<input name="area" maxlength="100"></label>
-   <label>Password (কমপক্ষে ৬ অক্ষর)<input name="password" type="password" autocomplete="new-password" maxlength="64"></label>
-   <label>Plan<select name="plan"><option>General</option><option>Master</option></select></label>
-   <button>অনুরোধ পাঠান</button>
-  </form>
-  <p id="msg" role="status"></p>
- </section>
- <details><summary>পেমেন্ট, গ্রেস পিরিয়ড ও অতিরিক্ত খরচ</summary>
-  <p>মাসিক ফি <b>bKash / Nagad: 01774460656</b> নম্বরে পাঠানো যায়। Rocket-এর জন্য WhatsApp করুন।</p>
-  <p>মেয়াদ শেষের পর ৩ দিনের গ্রেস পিরিয়ড।</p>
-  <p>Thermal printer, barcode scanner ও বড় পুরনো CSV migration আলাদা খরচ।</p>
- </details>
- <footer>
-  <p><b>MedDesk | Haldar Automation (Madaripur, Bangladesh)</b></p>
-  <p>যোগাযোগ: <a href="mailto:manis.programmer@gmail.com">manis.programmer@gmail.com</a><br>WhatsApp: <a href="https://wa.me/8801774460656">01774460656</a></p>
-  <p>MedDesk কোনো চিকিৎসা বা ডোজ পরামর্শ দেয় না।</p>
-  <p><a href="app.html">আগে থেকে গ্রাহক? MedDesk খুলুন</a></p>
- </footer>
-</main>
+:root{--bg:#eef6f3;--card:#fff;--ink:#10302a;--mut:#5b756f;--g:#08725a;--g2:#043d31;--line:#cfe3dc;--warn:#b45309;--bad:#b91c1c;color-scheme:light}
+.dark{--bg:#0b1f1b;--card:#12302a;--ink:#e6f4ef;--mut:#9bbab1;--line:#24493f;--warn:#fbbf24;--bad:#fca5a5;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Hind Siliguri',sans-serif}
+h1,h2,h3{margin:0 0 8px;line-height:1.3}
+input,select,button{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:100%}
+button{cursor:pointer}.p{background:var(--g);color:#fff;border-color:var(--g);font-weight:700}button:disabled{opacity:.5}
+label{display:block;margin-bottom:8px;font-size:.9rem}label>*{width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.auth{max-width:430px;margin:auto;padding:16px}.hero{background:linear-gradient(135deg,var(--g2),var(--g));color:#fff;border-radius:22px 22px 22px 4px;padding:26px 20px;margin-bottom:14px}.hero h1{font-size:2.4rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>.grow{flex:1;min-width:160px}
+.shell{display:flex;min-height:100vh}nav{width:200px;background:var(--g2);padding:12px;flex:none;color:#fff}nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;margin-bottom:2px}nav button.on{background:var(--g);font-weight:700}
+main{flex:1;padding:14px;min-width:0}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.kpi .card{margin:0;border-left:5px solid var(--g)}.kpi b{display:block;font-size:1.5rem}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.loc{display:inline-block;background:#fde047;color:#111;border-radius:8px;padding:2px 10px;font-weight:700;font-size:1.15rem}.map{display:grid;gap:6px;grid-auto-flow:column;grid-auto-columns:minmax(80px,1fr);margin-bottom:6px}.map div{border:2px solid var(--line);border-radius:8px;padding:8px;text-align:center}.map .hit{background:#fde047;color:#111;border-color:#a16207;font-weight:700}.chart{display:flex;gap:8px;align-items:flex-end;overflow-x:auto}.chart>div{flex:1;min-width:48px;text-align:center;font-size:.75rem}.bars{height:150px;display:flex;gap:2px;align-items:flex-end;justify-content:center}.bars i{width:12px;border-radius:4px 4px 0 0}.bad{color:var(--bad)}.warn{color:var(--warn)}small{color:var(--mut)}
+dialog{background:var(--card);color:var(--ink);border:0;border-radius:16px;width:min(94vw,460px);padding:18px}dialog::backdrop{background:#0009}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#10302a;color:#fff;padding:10px 16px;border-radius:10px;max-width:92vw}#toast:empty{display:none}
+pre{white-space:pre-wrap;font:inherit}
+@media(max-width:720px){.shell{display:block}nav{width:auto;display:flex;overflow-x:auto;position:sticky;top:0;z-index:2}nav button{width:auto;white-space:nowrap}nav h2{display:none}}
+@media print{body *{visibility:hidden}dialog,dialog pre{visibility:visible}dialog button,dialog a{display:none}}
+</style></head><body>
+<div id="app"></div><dialog id="dlg"></dialog><div id="toast" role="status"></div>
 <script>
-const REGISTRY="https://script.google.com/macros/s/AKfycbyGWRtymFGbzY_tS4coRD6mFUW5TL4JfjPE95UXVfd6pSENcwzerlfIXQwKdrzoKXYv/exec";
-const f=document.getElementById('f'),msg=document.getElementById('msg');
-const requestId=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-function fallbackLinks(d){
- const t=encodeURIComponent(['MedDesk signup',d.shop_name,d.owner_name,d.phone,d.email,d.area,d.plan].join('\n'));
- return ' <a target="_blank" rel="noopener" href="https://wa.me/8801774460656?text='+t+'">WhatsApp</a> | <a href="mailto:manis.programmer@gmail.com?subject=MedDesk%20signup&body='+t+'">Email</a>';
+const API='https://script.google.com/macros/s/AKfycbypYBRVp3e8LvtQegvnmd5XkSSduEaDtA7YogA-VsBdtN1tnqtPMDIEWbkIr8Y95QhL/exec';
+const $=s=>document.querySelector(s),n=v=>Number(v)||0,tk=v=>'৳'+n(v).toLocaleString('bn-BD',{maximumFractionDigits:2}),bn=v=>n(v).toLocaleString('bn-BD');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=(o=0)=>new Date(Date.now()+o*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'});
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const CONTACT='<p style="text-align:center"><small>ডেভেলপার: <a href="mailto:manis.programmer@gmail.com">manis.programmer@gmail.com</a><br>WhatsApp: <a href="https://wa.me/8801774460656">01774460656</a></small></p>';
+const PLANS={General:[699,499],Master:[1299,999]},PAYTO='বিকাশ/নগদ/রকেট: 01774460656';
+let period='day',S=store.get('md_s'),D,view='home',cart=[],billId='',atok='',A,busy=false;
+const ERR={'Session expired':'আবার লগইন করুন','Wrong mobile number or password':'মোবাইল নম্বর বা পাসওয়ার্ড ভুল','Your shop is waiting for approval':'আপনার দোকান এখনো অনুমোদনের অপেক্ষায়','This mobile number is already registered':'এই নম্বরে আগেই অ্যাকাউন্ট আছে','Password must be at least 6 characters':'পাসওয়ার্ড কমপক্ষে ৬ অক্ষর','Unauthorized':'অ্যাডমিন টোকেন ভুল','Enter a valid 11 digit mobile number':'সঠিক ১১ সংখ্যার নম্বর দিন'};
+function toast(t){$('#toast').textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').textContent='',4000)}
+async function api(body){
+ if(busy){toast('একটু অপেক্ষা করুন');return null}busy=true;toast('অপেক্ষা করুন…');
+ try{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({session:S,...body})})).json();
+  if(!r.ok){if(r.error==='Session expired'){S=null;store.set('md_s',null);$('#dlg').close();auth()}toast(ERR[r.error]||r.error);return null}
+  $('#toast').textContent='';return r}
+ catch{toast('সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন');return null}finally{busy=false}
 }
-f.onsubmit=async e=>{
- e.preventDefault();
- const x=Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,v.trim()]));
- const phone=x.phone.replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/[\s()-]/g,'').replace(/^(\+?88)/,'');
- if(!/^01\d{9}$/.test(phone)){msg.textContent='সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।';return}
- if(x.email&&!f.elements.email.checkValidity()){msg.textContent='Email ঠিকমতো লিখুন অথবা খালি রাখুন।';return}
- if(!x.name||!x.owner||!x.area){msg.textContent='সব ঘর পূরণ করুন।';return}
- if(x.password.length<6){msg.textContent='Password কমপক্ষে ৬ অক্ষর দিন।';return}
- const d={action:'signup',password:x.password,request_id:requestId,shop_name:x.name,owner_name:x.owner,phone,email:x.email,area:x.area,plan:x.plan,grace_days:3,created_at:new Date().toISOString(),source:'github_pages'};
- if(!navigator.onLine){msg.innerHTML='ইন্টারনেট নেই। সংযোগ এলে আবার চেষ্টা করুন।'+fallbackLinks(d);return}
- const btn=f.querySelector('button'),label=btn.textContent;
- btn.disabled=true;btn.textContent=msg.textContent='পাঠানো হচ্ছে…';
- const done=text=>{f.hidden=true;msg.innerHTML=text};
- const retry=text=>{btn.disabled=false;btn.textContent=label;msg.innerHTML=text+fallbackLinks(d)};
- const body=JSON.stringify(d);
- let res;
- try{
-  res=await fetch(REGISTRY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,signal:AbortSignal.timeout(25000)});
- }catch(err){
-  if(err.name==='TimeoutError')return retry('সার্ভার সময়মতো উত্তর দেয়নি। অনুরোধ পৌঁছে থাকতে পারে, তাই আবার না পাঠিয়ে আমাদের জানান:');
-  try{
-   await fetch(REGISTRY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,mode:'no-cors'});
-   return done('অনুরোধ পাঠানো হয়েছে, কিন্তু <b>নিশ্চিত করা যায়নি</b> এবং Shop ID পাওয়া যায়নি। যাচাই করতে আমাদের জানান:'+fallbackLinks(d));
-  }catch{return retry('পাঠানো যায়নি। আবার চেষ্টা করুন বা আমাদের জানান:')}
- }
- try{
-  const r=await res.json();
-  const id=r.shop_id||(r.data&&r.data.shop_id);
-  if(r.ok===false||!id)return retry('অনুরোধ গ্রহণ হয়নি। আমাদের জানান:');
-  done('');
-  msg.innerHTML='✅ অনুরোধ পাওয়া গেছে। আপনার Shop ID: <b>'+escHtml(id)+'</b> (লিখে রাখুন)। সেটআপ শেষ হলে <a href="app.html">Shop ID ও Password দিয়ে লগইন</a> করবেন।';
- }catch{retry('সার্ভারের উত্তর পড়া যায়নি। আমাদের জানিয়ে যাচাই করুন:')}
+async function load(){const r=await api({action:'read'});if(!r)return false;D=r;render();return true}
+/* form: fields = [key,label,type or options,value,optional] */
+const field=([k,l,t='text',v='',opt])=>`<label>${l}${Array.isArray(t)?`<select name="${k}">${t.map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return`<option value="${esc(a)}"${a==v?' selected':''}>${esc(b)}</option>`}).join('')}</select>`:`<input name="${k}" type="${t}" value="${esc(v)}"${t==='number'?' step="any" min="0"':''}${opt?'':' required'}>`}</label>`;
+function form(title,fields,done){
+ const d=$('#dlg');d.innerHTML=`<form><h2>${title}</h2>${fields.map(field).join('')}<div class="row"><button class="p">সেভ করুন</button><button type="button" data-a="close">বন্ধ</button></div></form>`;
+ d.querySelector('form').onsubmit=async e=>{e.preventDefault();if(await done(Object.fromEntries(new FormData(e.target))))d.close()};d.showModal();
+}
+const act=async(body,msg='সেভ হয়েছে')=>{const r=await api(body);if(!r)return false;await load();toast(msg);return r};
+const table=(h,rows)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')||'<tr><td>এখনো কিছু নেই</td></tr>'}</table></div>`;
+const B=(label,a,id='',c='')=>`<button type="button" class="${c}" data-a="${a}" data-id="${esc(id)}">${label}</button>`;
+const card=(t,body,btn='')=>`<section class="card"><div class="row"><h2 class="grow">${t}</h2>${btn}</div>${body}</section>`;
+
+/* ---------- auth ---------- */
+function auth(signup){
+ D=null;document.body.classList.remove('dark');
+ $('#app').innerHTML=`<div class="auth"><div class="hero"><h1>MedDesk</h1>আপনার ফার্মেসির বিক্রি, স্টক, মেয়াদ আর বাকি, সব এক জায়গায়।</div><form class="card" id="af"><h2>${signup?'নতুন দোকান নিবন্ধন':'লগইন'}</h2>
+ ${(signup?[['shop_name','দোকানের নাম'],['owner_name','মালিকের নাম'],['area','ঠিকানা / এলাকা'],['license','ড্রাগ লাইসেন্স নম্বর (ঐচ্ছিক)','text','',1],['email','ইমেইল (ঐচ্ছিক)','email','',1],['plan','প্যাকেজ',[['General','জেনারেল: সেটআপ ৳৬৯৯, মাসিক ৳৪৯৯'],['Master','মাস্টার: সেটআপ ৳১২৯৯, মাসিক ৳৯৯৯']]],['gateway','সেটআপ ফি পাঠান ('+PAYTO+')',[['bkash','বিকাশ'],['nagad','নগদ'],['rocket','রকেট']]],['trx_id','TrxID (পরে দিলে ফাঁকা রাখুন)','text','',1]]:[]).concat([['phone','মোবাইল নম্বর','tel'],['password','পাসওয়ার্ড','password']]).map(field).join('')}
+ <button class="p" style="width:100%">${signup?'নিবন্ধন করুন':'প্রবেশ করুন'}</button></form>
+ <div class="row">${B(signup?'লগইনে ফিরুন':'নতুন অ্যাকাউন্ট খুলুন',signup?'login':'signup')}${B('অ্যাডমিন','admin')}</div>${CONTACT}</div>`;
+ $('#af').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));v.phone=v.phone.replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c));
+  const r=await api({...v,action:signup?'signup':'login'});if(!r)return;
+  if(signup){auth();toast('নিবন্ধন হয়েছে। অনুমোদনের পর লগইন করুন। Shop ID: '+r.shop_id)}else{S=r.session;store.set('md_s',S);view='home';load()}};
+}
+/* ---------- views ---------- */
+const settings=()=>({expiry:90,footer:'ধন্যবাদ, আবার আসবেন',dark:'no',...D.settings});
+const owner=()=>D.user.role==='owner';
+const meds=()=>D.data.Medicines.filter(m=>m.status!=='Deleted');
+const left=m=>m.expiry?Math.round((Date.parse(m.expiry)-Date.parse(day()))/864e5):9999;
+const low=()=>meds().filter(m=>n(m.mrp)>0&&n(m.qty)<=n(m.reorder));
+const expiring=()=>meds().filter(m=>n(m.qty)>0&&left(m)<=n(settings().expiry)).sort((a,b)=>left(a)-left(b));
+const nm=m=>`<b>${esc(m.name)}</b> ${esc(m.strength)}<br><small>${esc(m.generic)} | ${esc(m.company)}</small>`;
+function sum(days){
+ const from=day(1-days),x=k=>(D.data[k]||[]).filter(r=>r.date>=from),s=x('Sales').filter(r=>r.status!=='Void'),add=(a,k)=>a.reduce((t,r)=>t+n(r[k]),0);
+ const o={sales:add(s,'total'),cogs:add(s,'cogs'),exp:add(x('Expenses'),'amount'),due:add(s,'due'),bills:s.length};
+ ['cash','bkash','nagad','rocket'].forEach(k=>o[k]=add(s,k)+add(x('DuePayments').filter(p=>p.method===k),'amount'));
+ o.cashOut=o.exp+add(x('Purchases').filter(p=>p.method==='cash'),'paid');o.profit=o.sales-o.cogs-o.exp;return o;
+}
+const kpi=a=>`<div class="kpi">${a.map(([l,v])=>`<div class="card">${l}<b>${v}</b></div>`).join('')}</div>`;
+const V={
+ home(){const t=sum(1),due=D.data.Customers.reduce((a,c)=>a+n(c.due),0);
+  return kpi([['আজকের বিক্রি',tk(t.sales)],['আজকের বিল',bn(t.bills)],...(owner()?[['আজকের লাভ',tk(t.profit)],['কোম্পানির দেনা',tk(D.data.Purchases.reduce((a,p)=>a+n(p.due),0))]]:[]),['কাস্টমারের বাকি',tk(due)],['কম স্টক',bn(low().length)],['মেয়াদ সতর্কতা',bn(expiring().length)]])
+  +B('ওষুধ কোথায় আছে খুঁজুন','go','find','p')+' '+B('নতুন বিক্রি','go','sell','p')+chart()+card('মেয়াদ শেষ হচ্ছে',table(['ওষুধ','ব্যাচ','বাকি দিন'],expiring().slice(0,8).map(m=>[nm(m),esc(m.batch),`<span class="${left(m)<31?'bad':'warn'}">${left(m)<0?'মেয়াদোত্তীর্ণ':bn(left(m))}</span>`])))},
+ find(){return card('ওষুধ কোথায় আছে?','<input id="fq" style="width:100%;font-size:1.3rem" placeholder="নাম বা জেনেরিক লিখুন" autocomplete="off"><div id="fres"></div>')},
+ sell(){return card('বিক্রি',`<input id="q" style="width:100%" placeholder="নাম, জেনেরিক বা বারকোড লিখে Enter দিন" autocomplete="off"><div id="found"></div>`,B('হোল্ড করুন','hold')+B('হোল্ড বিল আনুন','unhold'))+'<div id="cart"></div>'},
+ stock(){return card('ওষুধের স্টক',`<input id="sq" style="width:100%" placeholder="খুঁজুন"><div id="list"></div>`,owner()?B('+ নতুন ওষুধ','med','','p')+B('জনপ্রিয় তালিকা যোগ করুন','starter')+B('CSV নামান','export'):'')},
+ buy(){const e=expiring().sort((a,b)=>a.company.localeCompare(b.company)),sold={};
+  D.data.Sales.filter(s=>s.status!=='Void'&&s.date>=day(-29)).forEach(s=>JSON.parse(s.items).forEach(i=>sold[i.id]=(sold[i.id]||0)+i.units));
+  const order=meds().map(m=>({m,q:Math.ceil(Math.max((sold[m.id]||0)/2,n(m.reorder)*2)-n(m.qty))})).filter(x=>x.q>0&&n(x.m.mrp)>0&&(n(x.m.qty)<=n(x.m.reorder)||n(x.m.qty)<(sold[x.m.id]||0)/4)).sort((a,b)=>a.m.company.localeCompare(b.m.company));
+  return card('স্মার্ট অর্ডার তালিকা',table(['কোম্পানি','ওষুধ','আছে','অর্ডার দিন'],order.map(({m,q})=>[esc(m.company),nm(m),bn(m.qty),bn(q)])),B('WhatsApp','wa','order'))
+  +card('কোম্পানিতে ফেরত (মেয়াদ)',table(['কোম্পানি','ওষুধ','ব্যাচ','পরিমাণ','মেয়াদ'],e.map(m=>[esc(m.company),nm(m),esc(m.batch),bn(m.qty),esc(m.expiry)])),B('WhatsApp','wa','expiry'))
+  +card('কেনাকাটার হিসাব',table(['তারিখ','কোম্পানি','বিল','পরিশোধ','বাকি',''],D.data.Purchases.slice().reverse().map(p=>[p.date,esc(p.company),tk(p.invoice),tk(p.paid),tk(p.due),n(p.due)>0?B('টাকা দিন','paysup',p.id):''])),B('+ মাল কিনলাম','purchase','','p'))},
+ due(){return card('বাকি খাতা',table(['নাম','ফোন','বাকি',''],D.data.Customers.filter(c=>n(c.due)>0).map(c=>[esc(c.name),esc(c.phone),tk(c.due),B('জমা নিন','pay',c.id,'p')+' '+B('তাগাদা পাঠান','remind',c.id)])))},
+ bills(){return card('বিল তালিকা',table(['তারিখ','সময়','কাস্টমার','মোট','অবস্থা',''],D.data.Sales.slice(-100).reverse().map(s=>[s.date,s.time,esc(s.customer||s.phone||'নগদ'),tk(s.total),s.status==='Void'?'<span class="bad">বাতিল</span>':'পরিশোধিত',B('রসিদ','receipt',s.id)+(owner()&&s.status!=='Void'?' '+B('ফেরত','ret',s.id)+' '+B('বাতিল','void',s.id):'')])))},
+ report(){const rows=[['আজ',1],['৭ দিন',7],['৩০ দিন',30]].map(([l,d])=>{const t=sum(d);return[l,tk(t.sales),tk(t.cogs),tk(t.exp),tk(t.profit),tk(t.due)]}),t=sum(1);
+  return chart()+(owner()?itemProfit():'')+card('লাভ-ক্ষতি',table(['সময়','বিক্রি','ক্রয়মূল্য','খরচ','লাভ','বাকিতে'],rows))+card('আজকের ক্লোজিং',table(['ক্যাশ','বিকাশ','নগদ','রকেট'],[[tk(t.cash),tk(t.bkash),tk(t.nagad),tk(t.rocket)]])+`<p>ড্রয়ারে থাকার কথা (শুরুর টাকা বাদে): <b>${tk(t.cash-t.cashOut)}</b></p>`,B('টাকা মিলান','count')+B('+ খরচ','expense'))},
+ set(){const s=settings();return card('দোকান',`<p>${esc(D.shop.shop_name)}<br>${esc(D.shop.shop_id)}<br>মেয়াদ: ${esc(D.shop.expires_at)} (${esc(D.shop.status)})</p>`,B('পাসওয়ার্ড বদলান','password')+B('লগআউট','logout'))
+  +(owner()?card('সেটিংস',`<p>মেয়াদ সতর্কতা: ${bn(s.expiry)} দিন আগে<br>রসিদের নিচে: ${esc(s.footer)}</p>`,B('বদলান','settings','','p'))
+  +card('কর্মচারী',table(['নাম','ফোন',''],(D.data.Staff||[]).map(u=>[esc(u.name),esc(u.phone),B(u.active==='yes'?'বন্ধ করুন':'চালু করুন','staff',u.id)])),B('+ কর্মচারী','addstaff'))
+  +card('সাবস্ক্রিপশন নবায়ন','<p>বিকাশ/নগদ/রকেটে টাকা পাঠিয়ে TrxID জমা দিন।</p>',B('পেমেন্ট জমা','sub','','p')+payList())+card('ব্যাকআপ','',B('সব তথ্য নামান','backup')):'')+CONTACT}
 };
-function escHtml(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
-</script>
-</body>
-</html>
+const bnM=d=>new Date(d).toLocaleDateString('bn-BD',{month:'short'});
+function buckets(p){const out=[];for(let k=p==='day'?6:5;k>=0;k--){
+  let a,b,l;if(p==='day'){a=b=day(-k);l=a.slice(5)}else if(p==='week'){a=day(-7*k-6);b=day(-7*k);l=a.slice(5)}
+  else{const t=new Date(day().slice(0,7)+'-01');t.setUTCMonth(t.getUTCMonth()-k);a=t.toISOString().slice(0,7)+'-01';b=a.slice(0,8)+'31';l=bnM(a)}
+  const x=key=>(D.data[key]||[]).filter(r=>r.date>=a&&r.date<=b),s=x('Sales').filter(r=>r.status!=='Void'),add=(r,f)=>r.reduce((t,i)=>t+n(i[f]),0);
+  out.push({l,a,b,sales:add(s,'total'),due:add(s,'due'),profit:add(s,'total')-add(s,'cogs')-add(x('Expenses'),'amount')})}return out}
+function chart(){const a=buckets(period),target=n(settings().target)*{day:1,week:7,month:30}[period],max=Math.max(1,target,...a.map(x=>x.sales)),now=a[a.length-1],prev=a[a.length-2];
+  const series=[['sales','বিক্রি','#08725a'],['due','বাকি','#dc2626'],...(owner()?[['profit','লাভ','#f59e0b']]:[])];
+  return card('বিক্রির চার্ট',`<div class="row">${[['day','দৈনিক'],['week','সাপ্তাহিক'],['month','মাসিক']].map(([k,l])=>B(l,'period',k,k===period?'p':'')).join('')}</div><p>${series.map(s=>`<span style="color:${s[2]}">■ ${s[1]}</span>`).join(' ')}</p><div class="chart">${a.map(x=>`<div><div class="bars">${series.map(([k,l,c])=>`<i title="${l} ${tk(x[k])}" style="height:${Math.max(0,x[k])/max*150}px;background:${c}"></i>`).join('')}</div>${x.l}<br>${tk(Math.round(x.sales))}</div>`).join('')}</div>
+  <p>এবার ${tk(now.sales)}, আগেরবার ${tk(prev.sales)}${target?`<br>টার্গেট ${tk(target)}, অর্জন ${bn(Math.round(now.sales/target*100))}%<br><progress max="${target}" value="${now.sales}" style="width:100%"></progress>`:'<br>টার্গেট দিতে সেটিংস দেখুন'}</p>`)}
+function itemProfit(){const a=buckets(period).pop(),t={};D.data.Sales.filter(s=>s.status!=='Void'&&s.date>=a.a&&s.date<=a.b).forEach(s=>{const it=JSON.parse(s.items),g=it.reduce((x,i)=>x+i.net,0);it.forEach(i=>{const r=t[i.id]=t[i.id]||{name:i.name,u:0,s:0,p:0},v=g?i.net*n(s.total)/g:0;r.u+=i.units;r.s+=v;r.p+=v-i.units*n(i.cost??D.data.Medicines.find(m=>m.id===i.id)?.buy_price)})});
+  return card('ওষুধ অনুযায়ী লাভ (চলতি '+{day:'দিন',week:'সপ্তাহ',month:'মাস'}[period]+')',table(['ওষুধ','পিস','বিক্রি','লাভ'],Object.values(t).sort((x,y)=>y.p-x.p).map(r=>[esc(r.name),bn(r.u),tk(r.s),tk(r.p)])))}
+const where=m=>m.rack||m.row||m.slot?`<span class="loc">র‍্যাক ${esc(m.rack||'-')} | সারি ${esc(m.row||'-')}${m.slot?' | খোপ '+esc(m.slot):''}</span>`:'<small>জায়গা দেওয়া হয়নি</small>';
+function locate(){const q=$('#fq').value.trim(),a=q?meds().filter(m=>match(m,q)).slice(0,10):[];
+  const uniq=k=>[...new Set(meds().map(m=>m[k]).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'en',{numeric:true}));
+  const map=uniq('rack').map(r=>`<h3>র‍্যাক ${esc(r)}</h3><div class="map">${[...new Set(meds().filter(m=>m.rack===r).map(m=>m.row||'-'))].sort().map(w=>{const c=meds().filter(m=>m.rack===r&&(m.row||'-')===w),hit=c.some(m=>a.includes(m));return`<div class="${hit?'hit':''}">সারি ${esc(w)}<br><small>${bn(c.length)}টি ওষুধ</small></div>`}).join('')}</div>`).join('');
+  $('#fres').innerHTML=(q&&!a.length?'<p>পাওয়া যায়নি</p>':'')+a.map(m=>`<div class="card">${nm(m)}<br>${where(m)}<br>স্টক ${bn(m.qty)} | ${tk(m.mrp)} ${owner()?B('জায়গা বদলান','place',m.id):''}</div>`).join('')+map}
+const P='Paracetamol,Beximco';
+const STARTER=`Napa|500mg|Tablet|Paracetamol|Beximco;Napa Extra|500mg+65mg|Tablet|Paracetamol+Caffeine|Beximco;Ace|500mg|Tablet|Paracetamol|Square;Ace Plus|500mg+65mg|Tablet|Paracetamol+Caffeine|Square;Seclo|20mg|Capsule|Omeprazole|Square;Losectil|20mg|Capsule|Omeprazole|Eskayef;Sergel|20mg|Capsule|Esomeprazole|Healthcare;Maxpro|20mg|Tablet|Esomeprazole|Renata;Pantonix|20mg|Tablet|Pantoprazole|Incepta;Finix|20mg|Tablet|Rabeprazole|Opsonin;Alatrol|10mg|Tablet|Cetirizine|Square;Fexo|120mg|Tablet|Fexofenadine|Square;Monas|10mg|Tablet|Montelukast|Acme;Montair|10mg|Tablet|Montelukast|Incepta;Zimax|500mg|Tablet|Azithromycin|Square;Cef-3|200mg|Capsule|Cefixime|Square;Ciprocin|500mg|Tablet|Ciprofloxacin|Square;Amodis|400mg|Tablet|Metronidazole|Square;Filmet|400mg|Tablet|Metronidazole|Beximco;Clofenac|50mg|Tablet|Diclofenac|Square;Rolac|10mg|Tablet|Ketorolac|Renata;Amdocal|5mg|Tablet|Amlodipine|Beximco;Angilock|50mg|Tablet|Losartan|Square;Osartil|50mg|Tablet|Losartan|Incepta;Comet|500mg|Tablet|Metformin|Square;Atova|10mg|Tablet|Atorvastatin|Beximco;Ecosprin|75mg|Tablet|Aspirin|Acme;Thyrox|50mcg|Tablet|Levothyroxine|Renata;Bextram Gold||Tablet|Multivitamin|Beximco;Filwel Gold||Tablet|Multivitamin|Square;Ceevit|250mg|Tablet|Vitamin C|Square;Entacyd Plus||Syrup|Antacid|Square;ORSaline-N||Other|Oral rehydration salts|SMC`.split(';').map(r=>{const[name,strength,form,generic,company]=r.split('|');return{name,strength,form,generic,company,category:'Medicine',rx:/Azithro|Cefix|Cipro|Metronid|Ketorolac/.test(generic)?'yes':'no'}})
+ .concat(['Surgical Mask','Examination Gloves','Cotton Roll','Gauze','Micropore Tape','Crepe Bandage','Disposable Syringe 3ml','Disposable Syringe 5ml','Saline Set','Digital Thermometer'].map(name=>({name,form:'Other',category:'Surgical'})),['Baby Lotion','Baby Oil','Petroleum Jelly','Baby Diaper','Sanitary Napkin','Antiseptic Liquid','Hand Sanitizer','Toothpaste'].map(name=>({name,form:'Other',category:'Personal care'})));
+const MENU=[['home','ড্যাশবোর্ড'],['find','ওষুধ কোথায়?'],['sell','বিক্রি'],['stock','স্টক'],['buy','ক্রয় ও অর্ডার',1],['due','বাকি খাতা'],['bills','বিল'],['report','রিপোর্ট',1],['set','সেটিংস']];
+const payList=()=>`<p>মাসিক ফি ${tk(PLANS[D.shop.plan][1])}। ${PAYTO}</p>`+table(['TrxID','টাকা','অবস্থা'],(D.data.Payments||[]).map(p=>[esc(p.trx_id),tk(p.amount),{PENDING:'যাচাই চলছে',APPROVED:'গৃহীত',REJECTED:'বাতিল'}[p.status]]));
+function render(){
+ document.body.classList.toggle('dark',settings().dark==='yes');
+ if(D.shop.status==='SUSPENDED'){$('#app').innerHTML=`<div class="auth">${card('সাবস্ক্রিপশন বন্ধ',owner()?payList()+B('পেমেন্ট জমা দিন','sub','','p')+B('ব্যাকআপ','backup'):'<p>দোকান মালিককে নবায়ন করতে বলুন।</p>')}${B('আবার দেখুন','reload')}${B('লগআউট','logout')}${CONTACT}</div>`;return}
+ $('#app').innerHTML=`<div class="shell"><nav><h2>MedDesk</h2>${MENU.filter(m=>!m[2]||owner()).map(([k,l])=>B(l,'go',k,k===view?'on':'')).join('')}</nav><main><div class="row"><h1 class="grow">${esc(D.shop.shop_name)}</h1>${B('রিফ্রেশ','reload')}</div>${D.shop.status!=='ACTIVE'?'<p class="card bad">সাবস্ক্রিপশনের মেয়াদ শেষ। সেটিংস থেকে নবায়ন করুন।</p>':''}${V[view]()}</main></div>`;
+ if(view==='find'){locate();$('#fq').oninput=locate;$('#fq').focus()}
+ if(view==='stock'){list();$('#sq').oninput=list}
+ if(view==='sell'){find();drawCart();$('#q').oninput=find;$('#q').onkeydown=e=>{if(e.key!=='Enter')return;const v=e.target.value.trim(),m=meds().find(x=>x.barcode&&x.barcode===v&&sellable(x));if(m){add(m.id,1);e.target.value='';find()}};$('#q').focus()}
+}
+const match=(m,q)=>[m.name,m.generic,m.company,m.barcode].join(' ').toLowerCase().includes(q.toLowerCase());
+function list(){$('#list').innerHTML=table(['ওষুধ','ব্যাচ / মেয়াদ','স্টক','দাম','তাক',''],meds().filter(m=>match(m,$('#sq').value)).map(m=>[nm(m),`${esc(m.batch)}<br>${esc(m.expiry)}`,`<span class="${n(m.qty)<=n(m.reorder)?'bad':''}">${bn(m.qty)}</span>`,tk(m.mrp),esc([m.rack,m.row].filter(Boolean).join('-')),owner()?B('এডিট','med',m.id)+' '+B('স্টক ঠিক করুন','adjust',m.id):'']))}
+/* ---------- selling ---------- */
+const sellable=m=>m.status==='Active'&&n(m.qty)>0&&left(m)>=0;
+function find(){const q=$('#q').value.trim(),sold={};
+ D.data.Sales.filter(s=>s.status!=='Void').forEach(s=>JSON.parse(s.items).forEach(i=>sold[i.id]=(sold[i.id]||0)+i.units));
+ const a=meds().filter(m=>q?match(m,q):sellable(m)).sort((a,b)=>q?a.name.localeCompare(b.name)||left(a)-left(b):(sold[b.id]||0)-(sold[a.id]||0)).slice(0,8);
+ $('#found').innerHTML=(q?'':'<small>বেশি বিক্রি হওয়া ওষুধ</small>')+table(['ওষুধ','স্টক','দাম',''],a.map(m=>[nm(m)+'<br>'+where(m),bn(m.qty),tk(m.mrp),(sellable(m)?B('+১','add',m.id,'p')+(n(m.strip)>1?' '+B('+পাতা','strip',m.id):'')+(n(m.box)>1?' '+B('+বক্স','box',m.id):''):'<span class="bad">বিক্রি যাবে না</span>')+(m.generic?' '+B('বিকল্প','alt',m.id):'')]));
+}
+function add(id,u){const m=meds().find(x=>x.id===id),l=cart.find(x=>x.id===id);if((l?l.units:0)+u>n(m.qty))return toast('স্টকে এত নেই');l?l.units+=u:cart.push({id,units:u});if(m.rx==='yes')toast('প্রেসক্রিপশন দেখে বিক্রি করুন');drawCart()}
+const gross=()=>cart.reduce((a,l)=>a+l.units*n(meds().find(m=>m.id===l.id)?.mrp),0);
+function drawCart(){
+ $('#cart').innerHTML=card('কার্ট',table(['ওষুধ','পরিমাণ','টাকা',''],cart.map(l=>{const m=meds().find(x=>x.id===l.id)||{};return[esc(m.name),bn(l.units),tk(l.units*n(m.mrp)),B('সরান','drop',l.id)]}))+`<h3>মোট ${tk(Math.round(gross()))}</h3>${B('টাকা নিন','checkout','','p')}`);
+}
+function checkout(){
+ if(!cart.length)return toast('কার্ট খালি');
+ billId=billId||'B-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
+ form('পেমেন্ট: '+tk(Math.round(gross())),[['discount','ছাড় (টাকা)','number',0],['cash','ক্যাশ','number',Math.round(gross())],['bkash','বিকাশ','number',0],['nagad','নগদ','number',0],['rocket','রকেট','number',0],['customer','কাস্টমারের নাম (বাকি হলে)','text','',1],['phone','ফোন (বাকি হলে)','tel','',1]],async v=>{
+  const r=await api({action:'sale',bill_id:billId,items:cart,...v});if(!r)return;
+  cart=[];billId='';await load();receipt(r.bill);if(r.change)toast('ফেরত দিন '+tk(r.change));return false});
+}
+const show=(text,phone='')=>{$('#dlg').innerHTML=`<pre>${esc(text)}</pre><div class="row">${B('প্রিন্ট','print','','p')}<a target="_blank" rel="noopener" href="https://wa.me/${phone?'88'+esc(phone):''}?text=${encodeURIComponent(text)}">WhatsApp</a>${B('বন্ধ','close')}</div>`;if(!$('#dlg').open)$('#dlg').showModal()};
+function receipt(b){show([D.shop.shop_name,D.shop.phone,b.date+' '+b.time,b.status==='Void'?'বাতিল বিল':'',...JSON.parse(b.items).filter(i=>i.units).map(i=>`${i.name} × ${i.units} = ${tk(i.net)}`),'মোট: '+tk(b.total),'বাকি: '+tk(b.due),settings().footer].filter(Boolean).join('\n'),b.phone)}
+/* ---------- actions ---------- */
+const MED=[['name','নাম'],['generic','জেনেরিক'],['strength','শক্তি (যেমন 500mg)','text','',1],['form','ধরন',['Tablet','Capsule','Syrup','Injection','Other']],['company','কোম্পানি'],['batch','ব্যাচ','text','',1],['expiry','মেয়াদ','date','',1],['buy_price','প্রতি পিস ক্রয়দাম','number'],['mrp','প্রতি পিস বিক্রয়দাম','number'],['qty','স্টক (পিস)','number'],['reorder','কত হলে সতর্ক করবে','number',10],['strip','এক পাতায় পিস','number',10],['box','এক বক্সে পিস','number','',1],['barcode','বারকোড','text','',1],['rack','র‍্যাক','text','',1],['row','সারি','text','',1],['slot','খোপ','text','',1],['category','ক্যাটাগরি',['Medicine','Surgical','Personal care','Other']],['rx','প্রেসক্রিপশন লাগবে?',[['no','না'],['yes','হ্যাঁ']]]];
+const METHOD=[['cash','ক্যাশ'],['bkash','বিকাশ'],['nagad','নগদ'],['rocket','রকেট']];
+function save(table,title,fields,old,extra={}){form(title,fields.map(([k,l,t,v,o])=>[k,l,t,old?.[k]??v,o]),v=>act({action:'save',table,row:{...v,...extra,id:old?.id}}))}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text]));a.download=name;a.click()}
+const X={
+ go:k=>{view=k;render()},period:k=>{period=k;render()},
+ starter:async()=>{const r=await api({action:'import',items:STARTER});if(r){await load();toast(bn(r.added)+'টি যোগ হয়েছে। দাম, স্টক ও র‍্যাক বসান')}},
+ place:id=>{const m=meds().find(x=>x.id===id);form('জায়গা বদলান',MED.filter(f=>['rack','row','slot'].includes(f[0])).map(([k,l,t,v,o])=>[k,l,t,m[k],o]),async v=>{const q=$('#fq').value,r=await act({action:'save',table:'Medicines',row:{id,...v}});$('#fq').value=q;locate();return r})},reload:()=>load(),close:()=>$('#dlg').close(),print:()=>print(),signup:()=>auth(true),login:()=>auth(),
+ logout:async()=>{await api({action:'logout'});S=null;store.set('md_s',null);cart=[];billId='';auth()},
+ med:id=>{const m=meds().find(x=>x.id===id);save('Medicines','ওষুধের তথ্য',m?MED.filter(f=>f[0]!=='qty'):MED,m)},
+ adjust:id=>form('স্টক ঠিক করুন',[['change','কত যোগ বা বিয়োগ (বিয়োগে - দিন)'],['reason','কারণ']],v=>act({action:'adjust',id,...v})),
+ add:id=>add(id,1),strip:id=>add(id,n(meds().find(m=>m.id===id).strip)),box:id=>add(id,n(meds().find(m=>m.id===id).box)),
+ drop:id=>{cart=cart.filter(l=>l.id!==id);drawCart()},checkout,
+ alt:id=>{const m=meds().find(x=>x.id===id),same=x=>[x.generic,x.strength,x.form].join('|').toLowerCase(),a=meds().filter(x=>x.id!==id&&sellable(x)&&same(x)===same(m));show('একই জেনেরিক, শক্তি ও ধরন (ফার্মাসিস্ট যাচাই করবেন)\n'+(a.map(x=>`${x.name} | ${x.company} | স্টক ${x.qty} | ${tk(x.mrp)}`).join('\n')||'কোনো বিকল্প স্টকে নেই'))},
+ hold:()=>{if(!cart.length)return toast('কার্ট খালি');const k='md_h'+D.shop.shop_id;store.set(k,[...(store.get(k)||[]),cart]);cart=[];billId='';drawCart();toast('বিল রাখা হলো')},
+ unhold:()=>{if(cart.length)return toast('আগে বর্তমান কার্ট শেষ করুন');const k='md_h'+D.shop.shop_id,a=store.get(k)||[];if(!a.length)return toast('কোনো হোল্ড বিল নেই');cart=a.shift();store.set(k,a);drawCart()},
+ purchase:()=>{if(!meds().length)return toast('আগে স্টকে ওষুধ যোগ করুন');form('মাল কিনলাম',[['medicine_id','ওষুধ',meds().map(m=>[m.id,m.name+' '+m.strength+' '+m.batch])],['qty','পরিমাণ (পিস)','number'],['bonus','বোনাস / ফ্রি পিস','number',0],['buy_price','প্রতি পিস ক্রয়দাম','number'],['mrp','নতুন বিক্রয়দাম','number','',1],['batch','নতুন ব্যাচ','text','',1],['expiry','মেয়াদ','date','',1],['company','কোম্পানি','text','',1],['paid','এখন পরিশোধ','number',0],['method','মাধ্যম',METHOD]],v=>act({action:'purchase',...v}))},
+ paysup:id=>{const p=D.data.Purchases.find(x=>x.id===id);form('কোম্পানিকে পরিশোধ',[['a','টাকা','number',p.due]],v=>n(v.a)>0&&n(v.a)<=n(p.due)?act({action:'save',table:'Purchases',row:{id,paid:n(p.paid)+n(v.a),due:n(p.due)-n(v.a)}}):toast('টাকা ঠিক নেই'))},
+ pay:id=>form('বাকি জমা',[['amount','টাকা','number'],['method','মাধ্যম',METHOD]],v=>act({action:'pay_due',customer_id:id,...v})),
+ remind:id=>{const c=D.data.Customers.find(x=>x.id===id);show(`আসসালামু আলাইকুম ${c.name}, ${D.shop.shop_name}-এ আপনার বাকি ${tk(c.due)}। সুবিধামতো পরিশোধ করার অনুরোধ রইল।`,c.phone)},
+ receipt:id=>receipt(D.data.Sales.find(s=>s.id===id)),
+ ret:id=>{const items=JSON.parse(D.data.Sales.find(s=>s.id===id).items).filter(i=>i.units);form('পণ্য ফেরত',items.map(i=>[i.id,`${esc(i.name)} (বিক্রি ${i.units})`,'number',0]),async v=>{const r=await act({action:'return_items',bill_id:id,returns:v});if(r)toast(`ফেরত দিন ${tk(r.refund)}, বাকি থেকে কমল ${tk(r.adjusted)}`);return r})},
+ void:id=>confirm('বিল বাতিল করবেন?')&&act({action:'void_sale',bill_id:id}),
+ expense:()=>save('Expenses','দোকান খরচ',[['date','তারিখ','date',day()],['note','বিবরণ'],['amount','টাকা','number']]),
+ count:()=>form('ড্রয়ারের টাকা মিলান',[['open','দিনের শুরুতে ছিল','number',0],['now','এখন গুনে পেলেন','number']],v=>{const t=sum(1),d=n(v.now)-(n(v.open)+t.cash-t.cashOut);show(d===0?'হিসাব মিলেছে':(d<0?'কম আছে ':'বেশি আছে ')+tk(Math.abs(d)));return false}),
+ wa:k=>show(D.shop.shop_name+'\n'+(k==='order'?'অর্ডার তালিকা':'মেয়াদ ফেরত তালিকা')+'\n'+[...$('#app').querySelectorAll('section')][k==='order'?0:1].querySelector('table').innerText),
+ settings:()=>{const s=settings();form('সেটিংস',[['expiry','কত দিন আগে মেয়াদ সতর্কতা','number',s.expiry],['target','দৈনিক বিক্রির টার্গেট (টাকা)','number',s.target||0],['footer','রসিদের নিচের লেখা','text',s.footer],['dark','ডার্ক মোড',[['no','বন্ধ'],['yes','চালু']],s.dark]],v=>act({action:'settings',settings:v}))},
+ password:()=>form('পাসওয়ার্ড বদলান',[['old','পুরনো পাসওয়ার্ড','password'],['password','নতুন পাসওয়ার্ড','password']],v=>act({action:'change_password',...v})),
+ addstaff:()=>form('নতুন কর্মচারী',[['name','নাম'],['phone','মোবাইল','tel'],['password','পাসওয়ার্ড','password']],v=>act({action:'add_staff',...v})),
+ staff:id=>act({action:'set_staff',id,active:D.data.Staff.find(u=>u.id===id).active!=='yes'}),
+ sub:()=>form('পেমেন্ট জমা',[['gateway','মাধ্যম ('+PAYTO+' নম্বরে পাঠান)',METHOD.slice(1)],['trx_id','TrxID'],['months','কত মাস (মাসিক ৳'+PLANS[D.shop.plan][1]+')','number',1]],v=>act({action:'submit_payment',...v},'জমা হয়েছে, যাচাইয়ের অপেক্ষায়')),
+ backup:()=>download('meddesk-'+day()+'.json',JSON.stringify(D.data)),
+ export:()=>download('stock.csv',[MED.map(f=>f[0]),...meds().map(m=>MED.map(f=>m[f[0]]))].map(r=>r.map(v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n')),
+ /* admin */
+ admin:()=>form('অ্যাডমিন প্রবেশ',[['token','অ্যাডমিন টোকেন','password']],async v=>{atok=v.token;return adminLoad()}),
+ approve:id=>form('অনুমোদন / মেয়াদ বাড়ান',[['days','কত দিন','number',30]],v=>adm({action:'admin_approve',shop_id:id,...v})),
+ suspend:id=>confirm('এই দোকান বন্ধ করবেন?')&&adm({action:'admin_suspend',shop_id:id}),
+ reset:id=>form('নতুন পাসওয়ার্ড দিন',[['password','পাসওয়ার্ড','password']],v=>adm({action:'admin_reset_password',shop_id:id,...v})),
+ payok:id=>confirm('TrxID যাচাই করেছেন?')&&adm({action:'admin_payment',payment_id:id,approve:true}),
+ payno:id=>confirm('বাতিল করবেন?')&&adm({action:'admin_payment',payment_id:id,approve:false})
+};
+async function adm(body){const r=await api({...body,token:atok});if(!r)return false;await adminLoad();toast('হয়ে গেছে');return true}
+async function adminLoad(){
+ A=await api({action:'admin_list',token:atok});if(!A)return false;
+ $('#app').innerHTML=`<main><div class="row"><h1 class="grow">অ্যাডমিন প্যানেল</h1>${B('বের হন','exit')}</div>${kpi([['মোট দোকান',bn(A.shops.length)],['অনুমোদন বাকি',bn(A.shops.filter(s=>s.effective==='PENDING').length)],['চালু',bn(A.shops.filter(s=>s.effective==='ACTIVE').length)]])}
+ ${card('দোকান',table(['দোকান','প্যাকেজ','মালিক','ফোন','এলাকা','অবস্থা','মেয়াদ',''],A.shops.map(s=>[esc(s.shop_name),esc(s.plan),esc(s.owner_name),esc(s.phone),esc(s.area),esc(s.effective),esc(s.expires_at),B('অনুমোদন/বাড়ান','approve',s.shop_id,'p')+' '+B('বন্ধ','suspend',s.shop_id)+' '+B('পাসওয়ার্ড','reset',s.shop_id)])))}
+ ${card('পেমেন্ট',table(['দোকান','মাধ্যম','TrxID','টাকা','দিন','অবস্থা',''],A.payments.slice().reverse().map(p=>[esc(p.shop_id),esc(p.gateway),esc(p.trx_id),tk(p.amount),bn(p.days),esc(p.status),p.status==='PENDING'?B('গ্রহণ','payok',p.id,'p')+' '+B('বাতিল','payno',p.id):''])))}</main>`;
+ return true;
+}
+X.exit=()=>{atok='';A=null;S?load():auth()};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t)X[t.dataset.a](t.dataset.id)});
+S?load().then(ok=>{if(!ok&&S)auth()}):auth();
+</script></body></html>
