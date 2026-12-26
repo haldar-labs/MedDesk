@@ -148,7 +148,7 @@ const payList=()=>`<p>মাসিক ফি ${tk(PLANS[D.shop.plan][1])}। ${P
 function render(){
  document.body.classList.toggle('dark',settings().dark==='yes');
  if(D.shop.status==='SUSPENDED'){$('#app').innerHTML=`<div class="auth">${card('সাবস্ক্রিপশন বন্ধ',owner()?payList()+B('পেমেন্ট জমা দিন','sub','','p')+B('ব্যাকআপ','backup'):'<p>দোকান মালিককে নবায়ন করতে বলুন।</p>')}${B('আবার দেখুন','reload')}${B('লগআউট','logout')}${CONTACT}</div>`;return}
- $('#app').innerHTML=`<div class="shell"><nav><h2>MedDesk</h2>${MENU.filter(m=>!m[2]||owner()).map(([k,l])=>B(ICON[k]+' '+l,'go',k,k===view?'on':'')).join('')}</nav><main><div class="row"><h1 class="grow">${esc(D.shop.shop_name)}</h1>${B('রিফ্রেশ','reload')}</div>${D.version!==6?`<p class="card bad">${OLD}</p>`:''}${D.shop.status!=='ACTIVE'?'<p class="card bad">সাবস্ক্রিপশনের মেয়াদ শেষ। সেটিংস থেকে নবায়ন করুন।</p>':''}${V[view]()}</main></div>`;
+ $('#app').innerHTML=`<div class="shell"><nav><h2>MedDesk</h2>${MENU.filter(m=>!m[2]||owner()).map(([k,l])=>B(ICON[k]+' '+l,'go',k,k===view?'on':'')).join('')}</nav><main><div class="row"><h1 class="grow">${esc(D.shop.shop_name)}</h1>${B('রিফ্রেশ','reload')}</div>${n(D.version)<8?`<p class="card bad">${OLD}</p>`:''}${D.shop.status!=='ACTIVE'?'<p class="card bad">সাবস্ক্রিপশনের মেয়াদ শেষ। সেটিংস থেকে নবায়ন করুন।</p>':''}${V[view]()}</main></div>`;
  if(view==='calc')calc($('#cal'));
  if(view==='find'){locate();$('#fq').oninput=locate;$('#fq').focus()}
  if(view==='stock'){list();$('#sq').oninput=list}
