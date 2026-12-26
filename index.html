@@ -89,8 +89,8 @@ const V={
   +B('ওষুধ কোথায় আছে খুঁজুন','go','find','p')+' '+B('নতুন বিক্রি','go','sell','p')+(owner()?worth()+insights():'')+chart()+extras()+card('মেয়াদ শেষ হচ্ছে',table(['ওষুধ','ব্যাচ','বাকি দিন'],expiring().slice(0,8).map(m=>[nm(m),esc(m.batch),`<span class="${left(m)<31?'bad':'warn'}">${left(m)<0?'মেয়াদোত্তীর্ণ':bn(left(m))}</span>`])))},
  calc(){return card('ওষুধের দাম ক্যালকুলেটর','<div id="cal"></div>')},
  find(){return card('ওষুধ কোথায় আছে?','<input id="fq" style="width:100%;font-size:1.3rem" placeholder="নাম বা জেনেরিক লিখুন" autocomplete="off"><div id="fres"></div>')},
- sell(){return card('বিক্রি',`<input id="q" style="width:100%" placeholder="নাম, জেনেরিক বা বারকোড লিখে Enter দিন" autocomplete="off"><div id="found"></div>`,B('হোল্ড করুন','hold')+B('হোল্ড বিল আনুন','unhold'))+'<div id="cart"></div>'},
- stock(){return card('ওষুধের স্টক'+(sf?': '+FILTERS[sf][0]:''),(sf?B('সব ওষুধ দেখুন','go','stock'):'')+`<input id="sq" style="width:100%" placeholder="খুঁজুন"><div id="list"></div>`,owner()?B('+ নতুন ওষুধ','med','','p')+B('জনপ্রিয় তালিকা থেকে যোগ','starter','','p')+B('একসাথে অনেক যোগ','bulk')+B('CSV নামান','export'):'')},
+ sell(){return card('বিক্রি',`<input id="q" style="width:100%" placeholder="নাম, জেনেরিক বা বারকোড লিখে Enter দিন" autocomplete="off"><div id="found"></div>`,B('📷 স্ক্যান','scansell')+B('🎤 বলুন','voice')+B('হোল্ড করুন','hold')+B('হোল্ড বিল আনুন','unhold'))+'<div id="cart"></div>'},
+ stock(){return card('ওষুধের স্টক'+(sf?': '+FILTERS[sf][0]:''),(sf?B('সব ওষুধ দেখুন','go','stock'):'')+`<input id="sq" style="width:100%" placeholder="খুঁজুন"><div id="list"></div>`,owner()?B('📷 স্ক্যান করে স্টক তুলুন','rapid','','p')+B('+ নতুন ওষুধ','med','')+B('জনপ্রিয় তালিকা থেকে যোগ','starter','','p')+B('একসাথে অনেক যোগ','bulk')+B('CSV নামান','export'):'')},
  buy(){const e=expiring().sort((a,b)=>a.company.localeCompare(b.company)),sold={};
   D.data.Sales.filter(s=>s.status!=='Void'&&s.date>=day(-29)).forEach(s=>JSON.parse(s.items).forEach(i=>sold[i.id]=(sold[i.id]||0)+i.units));
   const order=meds().map(m=>({m,q:Math.ceil(Math.max((sold[m.id]||0)/2,n(m.reorder)*2)-n(m.qty))})).filter(x=>x.q>0&&n(x.m.mrp)>0&&(n(x.m.qty)<=n(x.m.reorder)||n(x.m.qty)<(sold[x.m.id]||0)/4)).sort((a,b)=>a.m.company.localeCompare(b.m.company));
@@ -152,9 +152,11 @@ function render(){
  if(view==='calc')calc($('#cal'));
  if(view==='find'){locate();$('#fq').oninput=locate;$('#fq').focus()}
  if(view==='stock'){list();$('#sq').oninput=list}
- if(view==='sell'){find();drawCart();$('#q').oninput=find;$('#q').onkeydown=e=>{if(e.key!=='Enter')return;const v=e.target.value.trim(),m=meds().find(x=>x.barcode&&x.barcode===v&&sellable(x));if(m){add(m.id,1);e.target.value='';find()}};$('#q').focus()}
+ if(view==='sell'){find();drawCart();$('#q').oninput=()=>{find();alt()};$('#q').onkeydown=e=>{if(e.key!=='Enter')return;const v=e.target.value.trim(),m=meds().find(x=>x.barcode&&x.barcode===v&&sellable(x));if(m){add(m.id,1);e.target.value='';find()}};$('#q').focus()}
 }
-const match=(m,q)=>[m.name,m.generic,m.company,m.barcode].join(' ').toLowerCase().includes(q.toLowerCase());
+const norm=s=>String(s||'').toLowerCase().replace(/ph/g,'f').replace(/ee/g,'i').replace(/oo/g,'u').replace(/[^a-z0-9\u0980-\u09ff]/g,'');
+const skel=s=>norm(s).replace(/[aeiouy]/g,'').replace(/c/g,'k').replace(/z/g,'j');
+const match=(m,q)=>norm([m.name,m.generic,m.company,m.barcode].join(' ')).includes(norm(q))||(skel(q).length>2&&skel(m.name).startsWith(skel(q)));
 function list(){$('#list').innerHTML=table(['ওষুধ','ব্যাচ / মেয়াদ','স্টক','দাম','তাক',''],meds().filter(m=>match(m,$('#sq').value)&&(!sf||FILTERS[sf][1](m))).map(m=>[nm(m),`${esc(m.batch)}<br>${esc(m.expiry)}`,`<span class="${n(m.qty)<=n(m.reorder)?'bad':''}">${bn(m.qty)}</span>`,tk(m.mrp),esc([m.rack,m.row].filter(Boolean).join('-')),owner()?B('এডিট','med',m.id)+' '+B('স্টক ঠিক করুন','adjust',m.id):'']))}
 /* ---------- selling ---------- */
 const sellable=m=>m.status==='Active'&&n(m.qty)>0&&left(m)>=0;
@@ -215,7 +217,7 @@ const X={
  expense:()=>save('Expenses','দোকান খরচ',[['date','তারিখ','date',day()],['note','বিবরণ'],['amount','টাকা','number']]),
  count:()=>form('ড্রয়ারের টাকা মিলান',[['open','দিনের শুরুতে ছিল','number',0],['now','এখন গুনে পেলেন','number']],v=>{const t=sum(1),d=n(v.now)-(n(v.open)+t.cash-t.cashOut);show(d===0?'হিসাব মিলেছে':(d<0?'কম আছে ':'বেশি আছে ')+tk(Math.abs(d)));return false}),
  wa:k=>show(D.shop.shop_name+'\n'+(k==='order'?'অর্ডার তালিকা':'মেয়াদ ফেরত তালিকা')+'\n'+[...$('#app').querySelectorAll('section')][k==='order'?0:1].querySelector('table').innerText),
- settings:()=>{const s=settings();form('সেটিংস',[['expiry','কত দিন আগে মেয়াদ সতর্কতা','number',s.expiry],['target','দৈনিক বিক্রির টার্গেট (টাকা)','number',s.target||0],['footer','রসিদের নিচের লেখা','text',s.footer],['email','দৈনিক রিপোর্টের ইমেইল','email',s.email||'',1],['close','দোকান বন্ধের সময় (২৪ ঘণ্টায়, যেমন 22)','number',s.close||22],['dark','ডার্ক মোড',[['no','বন্ধ'],['yes','চালু']],s.dark]],v=>act({action:'settings',settings:v}))},
+ settings:()=>{const s=settings();form('সেটিংস',[['expiry','কত দিন আগে মেয়াদ সতর্কতা','number',s.expiry],['target','দৈনিক বিক্রির টার্গেট (টাকা)','number',s.target||0],['margin','ছাড়ের পরেও সর্বনিম্ন লাভ (%)','number',settings().margin||0],['footer','রসিদের নিচের লেখা','text',s.footer],['email','দৈনিক রিপোর্টের ইমেইল','email',s.email||'',1],['close','দোকান বন্ধের সময় (২৪ ঘণ্টায়, যেমন 22)','number',s.close||22],['dark','ডার্ক মোড',[['no','বন্ধ'],['yes','চালু']],s.dark]],v=>act({action:'settings',settings:v}))},
  password:()=>form('পাসওয়ার্ড বদলান',[['old','পুরনো পাসওয়ার্ড','password'],['password','নতুন পাসওয়ার্ড','password']],v=>act({action:'change_password',...v})),
  addstaff:()=>form('নতুন কর্মচারী',[['name','নাম'],['phone','মোবাইল','tel'],['password','পাসওয়ার্ড','password']],v=>act({action:'add_staff',...v})),
  staff:id=>act({action:'set_staff',id,active:D.data.Staff.find(u=>u.id===id).active!=='yes'}),
@@ -243,6 +245,70 @@ async function adminLoad(){
 document.addEventListener('change',e=>{const id=e.target.dataset.cart;if(!id)return;const m=meds().find(x=>x.id===id),l=cart.find(x=>x.id===id),u=n(e.target.value);if(u>0&&u<=n(m.qty))l.units=u;else toast('স্টকে আছে '+bn(m.qty));drawCart()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.qty)X.addn(e.target.dataset.qty)});
 X.exit=()=>{atok='';A=null;S?load():auth()};
+/* ---------- substitutes, voice, camera, rapid stock entry ---------- */
+function alt(){const q=$('#q').value.trim();if(!q)return;
+  const out=meds().find(m=>match(m,q)&&!sellable(m)&&m.generic);if(!out||meds().some(m=>sellable(m)&&m.name===out.name&&m.strength===out.strength))return;
+  const key=m=>norm(m.generic)+'|'+norm(m.strength)+'|'+m.form,gain=m=>n(m.mrp)-n(m.buy_price);
+  const a=meds().filter(m=>sellable(m)&&key(m)===key(out));if(owner())a.sort((x,y)=>gain(y)-gain(x));
+  if(a.length)$('#found').insertAdjacentHTML('beforeend',card(esc(out.name)+' স্টকে নেই। একই জেনেরিক:',a.map(m=>`<p>${nm(m)}<br>${where(m)} ${tk(m.mrp)}${owner()?' | লাভ '+tk(gain(m)):''} ${B('যোগ','alt',m.id,'p')}</p>`).join('')))}
+let cam=null;
+const stopCam=()=>{if(cam){const c=cam;cam=null;c.stop().catch(()=>{})}};
+$('#dlg').addEventListener('close',stopCam);
+async function scan(done){
+  const d=$('#dlg');d.innerHTML=`<h2>বারকোড স্ক্যান</h2><div id="cam"></div><input id="code" placeholder="অথবা বারকোড লিখে Enter দিন" style="width:100%">${done===entry?`<label>বক্সের ছবি তুলুন<input id="pic" type="file" accept="image/*" capture="environment"></label>${B('নাম দিয়ে খুঁজুন','pick','','p')} `:''}${B('বন্ধ','close')}`;
+  if($('#pic'))$('#pic').onchange=e=>{if(e.target.files[0]){stopCam();ocr(e.target.files[0])}};if(!d.open)d.showModal();
+  const got=c=>{stopCam();done(c.trim())};
+  $('#code').onkeydown=e=>{if(e.key==='Enter')got(e.target.value)};
+  try{if(!window.Html5Qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+    const c=new Html5Qrcode('cam');await c.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:150}},t=>{if(cam){got(t)}});cam=c;if(!d.open||!$('#cam'))stopCam()}
+  catch{toast('ক্যামেরা চালু হয়নি। বারকোড লিখে দিন')}
+}
+let rack='';
+const qkey=()=>'md_q_'+D.shop.shop_id;
+async function flush(){let q=store.get(qkey())||[];
+  while(q.length){const r=await api(q[0]);if(!r)return toast('বাকি আছে '+bn(q.length)+'টি। পরে আবার স্ক্যান পেজ খুলুন');q=(store.get(qkey())||[]).slice(1);store.set(qkey(),q)}
+  await load()}
+async function entry(code,pre={}){
+  let m=code&&meds().find(x=>x.barcode===code);
+  if(!m&&code){const r=await api({action:'catalog',barcode:code});m=r&&r.item}
+  m={...m,...pre};
+  form('স্টক তুলুন',[['name','নাম','text',m.name],['generic','জেনেরিক','text',m.generic,1],['strength','শক্তি','text',m.strength,1],['form','ধরন',['Tablet','Capsule','Syrup','Injection','Other'],m.form],['company','কোম্পানি','text',m.company,1],['strip','এক পাতায় পিস','number',m.strip||10],['strips','কয় পাতা','number',0],['loose','খুচরা পিস','number',0],['batch','ব্যাচ','text',pre.batch,1],['expiry','মেয়াদ','date',pre.expiry,1],['mrp','প্রতি পিস বিক্রয়দাম','number',m.mrp],['buy_price','প্রতি পিস ক্রয়দাম','number',m.buy_price,1],['rack','র‍্যাক','text',rack,1]],async v=>{
+    const{strips,loose,...row}=v;row.qty=n(strips)*n(v.strip)+n(loose);row.barcode=code;if(!(row.qty>0)){toast('পরিমাণ দিন');return false}
+    rack=v.rack;const q=store.get(qkey())||[];q.push({action:'scan_in',scan_id:Date.now()+'-'+Math.random().toString(36).slice(2,7),row});store.set(qkey(),q);
+    if((store.get(qkey())||[]).length!==q.length){toast('ফোনে সেভ হয়নি');return false}
+    $('#dlg').close();await flush();X.rapid();return false});
+}
+Object.assign(X,{alt:id=>add(id,1),rapid:()=>{if((store.get(qkey())||[]).length)flush();scan(entry)},
+  scansell:()=>scan(c=>{$('#dlg').close();const m=meds().find(x=>x.barcode===c&&sellable(x));m?add(m.id,1):toast('এই বারকোডের ওষুধ স্টকে নেই')}),
+  voice:()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast('এই ব্রাউজারে ভয়েস চলে না');const r=new R();r.lang='en-IN';r.onresult=e=>{$('#q').value=e.results[0][0].transcript.replace(/[.]$/,'');find();alt()};r.onerror=()=>toast('শোনা যায়নি');r.start();toast('ওষুধের নাম বলুন…')}});
+/* ---------- master catalog and box photo OCR ---------- */
+const load_js=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+let CATALOG=null;
+async function catalog(){if(!CATALOG){const r=await api({action:'catalog'});if(r)store.set('md_cat',r.items);
+  const all=[...((r&&r.items)||store.get('md_cat')||[]),...meds(),...STARTER],seen=new Set();
+  CATALOG=all.filter(m=>{const k=norm(m.name)+'|'+norm(m.strength)+'|'+m.form;return !seen.has(k)&&seen.add(k)})
+   .map(({name,generic,strength,form,company,strip})=>({name,generic,strength,form,company,strip}))}return CATALOG}
+async function pick(found=null,pre={},hint=''){
+  const all=await catalog(),d=$('#dlg');d.innerHTML=`<h2>সঠিক ওষুধ বাছুন</h2><p><small>${esc(hint)}</small></p><input id="cq" style="width:100%" placeholder="নাম বা জেনেরিক"><div id="cl" style="max-height:45vh;overflow:auto"></div>${B('তালিকায় নেই','newmed')} ${B('বন্ধ','close')}`;if(!d.open)d.showModal();
+  let list=[];const draw=a=>{list=a.slice(0,8);$('#cl').innerHTML=list.map((m,i)=>`<p>${nm(m)} ${B('এটা','chose',i,'p')}</p>`).join('')||'<p>পাওয়া যায়নি</p>'};
+  draw(found&&found.length?found:all);$('#cq').oninput=e=>draw(all.filter(m=>match(m,e.target.value)));
+  X.chose=i=>entry('',{...list[i],...pre});X.newmed=()=>entry('',pre)}
+function readBox(t){
+  const pre={},batch=t.match(/(?:batch|b\.\s*no|lot)\.?\s*(?:no\.?)?\s*[:#-]?\s*([A-Z0-9-]*\d[A-Z0-9-]*)/i),
+    exp=t.match(/exp(?:iry)?\.?\s*(?:date)?\s*[:-]?\s*(\d{1,2}|[a-z]{3})[a-z]*[\s\/.-]+(\d{4}|\d{2})/i),mrp=t.match(/(?:m\.?r\.?p|price)[^0-9\n]{0,12}(\d+(?:\.\d+)?)/i);
+  if(batch)pre.batch=batch[1];
+  if(exp){const mo=Number(exp[1])||'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(exp[1].toLowerCase())/3+1,y=n(exp[2].length===2?'20'+exp[2]:exp[2]);
+    if(Number.isInteger(mo)&&mo>=1&&mo<=12)pre.expiry=new Date(Date.UTC(y,mo,0)).toISOString().slice(0,10)}
+  return{pre,mrp:mrp&&mrp[1]}}
+async function ocr(file){
+  toast('ছবি পড়া হচ্ছে, একটু সময় লাগবে…');
+  try{if(!window.Tesseract)await load_js('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    const text=(await Tesseract.recognize(file,'eng')).data.text,all=await catalog(),flat=norm(text),words=new Set(text.split(/\s+/).map(norm));
+    const score=m=>{const k=norm(m.name);return(words.has(k)||(k.length>4&&flat.includes(k)))?k.length+(m.strength&&flat.includes(norm(m.strength))?10:0):0};
+    const found=all.map(m=>[score(m),m]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),r=readBox(text);
+    await pick(found,r.pre,r.mrp?'বক্সে দাম লেখা: ৳'+r.mrp+' (পুরো প্যাকের হতে পারে, মিলিয়ে নিন)':'ব্যাচ ও মেয়াদ বক্সের সাথে মিলিয়ে নিন')}
+  catch{toast('ছবি পড়া যায়নি। নাম দিয়ে খুঁজুন');pick()}}
+X.pick=()=>{stopCam();pick()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t)X[t.dataset.a](t.dataset.id)});
 S?load().then(ok=>{if(!ok&&S)auth()}):auth();
 </script></body></html>
